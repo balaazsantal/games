@@ -3203,10 +3203,12 @@ const cap=x=>/^.[A-Z]/.test(x)?x:x[0].toUpperCase()+x.slice(1);
 const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 
-let S={lang:/^hu/i.test(navigator.language||'')?'hu':'en',time:60,mute:false,turn:0,deck:0,decks:[],decksEn:[],round:[],screen:'start',teams:[]};
+let S={lang:'hu',time:60,mute:false,turn:0,deck:0,decks:[],decksEn:[],round:[],screen:'start',teams:[]};
 S.teams=[0,1].map(c=>({c,name:TX[S.lang].names[c],score:0}));
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.teams)&&o.teams.length>1)S=Object.assign(S,{lang:'hu'},o)}catch(e){}
 if(!TX[S.lang])S.lang='hu';
+/* magyar az alap; az angol csak akkor marad meg, ha a jatekos maga valasztotta */
+if(S.lang!=='hu'&&!S.picked&&!S.round.length){S.teams.forEach(t=>{if(t.name===TX[S.lang].names[t.c])t.name=TX.hu.names[t.c]});S.lang='hu'}
 for(const k of ['decks','decksEn'])if(!Array.isArray(S[k])||S[k].length!==DECKS)S[k]=Array.from({length:DECKS},()=>({o:[],p:0}));
 if(!(S.deck>=0&&S.deck<DECKS))S.deck=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -3222,7 +3224,7 @@ function texts(){
 }
 function setLang(k){
   if(k===S.lang)return;
-  const old=L().names;S.lang=k;
+  const old=L().names;S.lang=k;S.picked=true;
   S.teams.forEach(t=>{if(t.name===old[t.c])t.name=L().names[t.c]});
   texts();show(S.screen);
 }
