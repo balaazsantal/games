@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6A1BE0">
+<title>Tabu</title>
+<style>
+:root{--ink:#1B0F4F;--sun:#FFE01B;--red:#E3202B;--redd:#8E0A14;--green:#0C9A45;--greend:#055A26;--bg:#6A1BE0;--ray:#8238F5;--tint:#F0E6FF}
+[data-t="0"]{--bg:#0B63FF;--ray:#2F83FF;--tint:#E0EDFF}
+[data-t="1"]{--bg:#EE1C96;--ray:#FF45B0;--tint:#FFE3F3}
+[data-t="2"]{--bg:#FF7A00;--ray:#FF9726;--tint:#FFEFD9}
+[data-t="3"]{--bg:#00A3B8;--ray:#14BED3;--tint:#DBF8FC}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:Roboto,system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:background .35s}
+.rays{position:fixed;left:50%;top:42%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(var(--ray) 0 10deg,transparent 10deg 20deg);animation:spin 90s linear infinite;pointer-events:none}
+.dots{position:fixed;inset:0;background:radial-gradient(circle,rgba(255,255,255,.2) 2.5px,transparent 3px) 0 0/22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 45%,transparent 70%,#000);mask-image:linear-gradient(#000,transparent 45%,transparent 70%,#000);pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.scr{position:fixed;inset:0;max-width:520px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:14px}
+.scr.on{display:flex}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--ink);border-radius:20px;padding:6px;flex:none}
+.seg button{color:#fff;font-weight:800;font-size:17px;height:46px;border-radius:14px}
+.seg .on{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #C79A00}
+.panel,.card{background:#fff;border:5px solid var(--ink);border-radius:30px;box-shadow:0 9px 0 var(--ink);margin-bottom:9px}
+.btn{position:relative;overflow:hidden;border:5px solid var(--ink);border-radius:26px;color:#fff;font-weight:900;font-size:25px;min-height:84px;padding:12px 8px 15px;line-height:1.1;flex:none;box-shadow:inset 0 -9px 0 var(--d),0 6px 0 var(--ink);background:var(--c);margin-bottom:6px;transition:transform .06s,box-shadow .06s}
+.btn::before{content:"";position:absolute;left:14px;right:14px;top:5px;height:5px;border-radius:8px;background:rgba(255,255,255,.38)}
+.btn:active{transform:translateY(6px);box-shadow:inset 0 -5px 0 var(--d),0 0 0 var(--ink)}
+.btn small{display:block;font-size:16px;font-weight:700;margin-top:2px}
+.sunb{--c:var(--sun);--d:#E8A800;color:var(--ink)}
+.red{--c:var(--red);--d:var(--redd)}.green{--c:var(--green);--d:var(--greend)}
+.plain{background:var(--ink);color:#fff;font-weight:800;font-size:17px;border-radius:18px;min-height:50px;padding:0 18px;flex:none}
+/* start */
+.logo{display:flex;justify-content:center;gap:7px;padding:6px 0 4px;flex:none}
+.logo span{width:clamp(58px,18.5vw,84px);height:clamp(66px,min(21vw,13vh),96px);display:grid;place-items:center;font-size:clamp(46px,min(15vw,9.5vh),70px);font-weight:900;line-height:1;border:5px solid var(--ink);border-radius:20px;box-shadow:0 7px 0 var(--ink);animation:bob 2.6s ease-in-out infinite}
+.logo span:nth-child(1){--r:-7deg;background:#FF45B0;color:#fff}
+.logo span:nth-child(2){--r:4deg;background:var(--sun);animation-delay:-.6s}
+.logo span:nth-child(3){--r:-3deg;background:#19C9E6;animation-delay:-1.2s}
+.logo span:nth-child(4){--r:8deg;background:#FF8A00;color:#fff;animation-delay:-1.8s}
+@keyframes bob{0%,100%{transform:rotate(var(--r)) translateY(0)}50%{transform:rotate(var(--r)) translateY(-6px)}}
+.grow{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.panel{padding:16px}
+h2{font-size:23px;font-weight:900;line-height:1.15}
+.panel p{font-size:16px;line-height:1.4;margin-top:6px}
+.team{display:flex;align-items:center;gap:8px;margin-top:10px;background:var(--bg);border-radius:18px;padding:6px}
+.team input{flex:1;min-width:0;height:46px;border-radius:13px;background:#fff;font-weight:800;font-size:18px;padding:0 14px;-webkit-user-select:text;user-select:text}
+.team button{width:46px;height:46px;border-radius:13px;background:var(--ink);color:#fff;font-size:24px;font-weight:900;line-height:1}
+.add{width:100%;margin-top:10px;height:52px;border:3px dashed var(--ink);border-radius:18px;font-weight:800;font-size:17px}
+.decks{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
+.decks button{height:54px;border:4px solid var(--ink);border-radius:15px;font-size:22px;font-weight:900;background:#fff;box-shadow:0 4px 0 var(--ink);padding:0}
+.decks .on{background:var(--sun);transform:translateY(4px);box-shadow:none}
+.panel p.left{font-weight:700;margin:11px 0 16px}
+/* keszulj */
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.hd span{font-weight:700;font-size:16px}
+.who{text-align:center;padding:20px 14px;background:var(--tint)}
+.who b{display:block;font-size:36px;font-weight:900;line-height:1.1;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:16px;background:var(--bg);color:#fff;margin-top:8px;font-weight:800;font-size:19px}
+.row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff;color:var(--ink);border-radius:11px;padding:7px 12px}
+.row b{font-size:27px;font-weight:900;min-width:44px;text-align:center;background:var(--ink);border-radius:11px;padding:2px 9px;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
+/* jatek */
+.top{display:flex;align-items:center;gap:10px;flex:none}
+.clock{background:var(--ink);color:#fff;border-radius:20px;font-size:44px;font-weight:900;line-height:1;padding:9px 18px;font-variant-numeric:tabular-nums}
+.tn{flex:1;min-width:0;background:#fff;border:4px solid var(--ink);border-radius:18px;padding:10px 12px;text-align:center;font-weight:900;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ico{width:58px;height:58px;border-radius:20px;background:var(--ink);display:grid;place-items:center;flex:none}
+.ico svg{width:28px;height:28px;fill:#fff}
+.bar{height:18px;border-radius:12px;border:4px solid var(--ink);background:#fff;overflow:hidden;flex:none}
+.bar i{display:block;height:100%;background:var(--sun);transform-origin:left}
+.hurry .clock{background:var(--sun);color:var(--ink);animation:beat .5s ease-in-out infinite alternate}
+@keyframes beat{to{transform:scale(1.08)}}
+.card{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.word{background:var(--sun);border-bottom:5px solid var(--ink);height:27%;min-height:82px;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;line-height:1.04;padding:6px 12px;overflow:hidden}
+.tab{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;padding:10px}
+.tab div{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--tint);border-radius:15px;font-weight:800;font-size:clamp(20px,min(7.2vw,4vh),30px);text-align:center;line-height:1.05}
+.inR{animation:inR .24s ease-out}.inL{animation:inL .24s ease-out}
+@keyframes inR{from{transform:translateX(-70%) rotate(-9deg);opacity:0}}
+@keyframes inL{from{transform:translateX(70%) rotate(9deg);opacity:0}}
+.hold{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}
+.hold h2{font-size:44px}
+.paused .hold{display:flex}.paused .word,.paused .tab{display:none}
+.paused .acts .btn{opacity:.45}
+.acts{display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;flex:none;align-items:center}
+.acts .btn{font-size:clamp(19px,5.7vw,25px);padding-left:2px;padding-right:2px}
+.acts .skip{--c:#6F66A3;--d:#453D75;font-size:15px;font-weight:800;min-height:58px;border-width:4px;border-radius:18px;padding:6px 0 10px;line-height:1.05;box-shadow:inset 0 -6px 0 var(--d),0 4px 0 var(--ink)}
+.acts .skip::before{display:none}
+/* osszesito */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sum div{border-radius:16px;color:#fff;text-align:center;font-weight:700;font-size:15px;padding:6px 2px 8px}
+.sum b{display:block;font-size:36px;line-height:1.05;font-weight:900}
+.li{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:50px;margin-top:7px;padding:4px 6px 4px 9px;border-radius:15px;background:var(--tint);font-size:18px;font-weight:800;text-align:left}
+.li button{min-height:44px;font-weight:800}
+.li .nm{flex:1;min-width:0;text-align:left;display:flex;align-items:center;gap:7px;line-height:1.15}
+.li .nm.lg{font-size:15px}
+.li .nm.xl{font-size:13px}
+.li .nm svg{width:18px;height:22px;flex:none}
+.li .st{color:#fff;border-radius:11px;font-size:15px;width:90px;flex:none}
+#peek{position:fixed;inset:0;z-index:9;background:rgba(27,15,79,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px}
+#peek.on{display:flex}
+#peek .card{flex:none;width:100%;max-width:440px;height:min(66vh,520px);animation:pop .2s ease-out}
+#peek .btn{width:100%;max-width:440px}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.s-ok{background:var(--green)}.s-pass{background:var(--red)}.s-tabu{background:var(--ink)}.s-out,.s-skip{background:#5D5680}
+.flex{display:flex;flex-direction:column}
+/* vege */
+#end>*:not(.conf){position:relative;z-index:1}
+.win{text-align:center;background:var(--sun)}
+.win b{display:block;font-size:42px;font-weight:900;line-height:1.08;overflow-wrap:anywhere}
+.conf{position:fixed;top:-30px;width:13px;height:20px;border-radius:3px;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(var(--x),112vh) rotate(900deg)}}
+@media (max-height:620px){.scr{gap:9px;padding-top:9px;padding-bottom:9px}.btn{min-height:70px;font-size:22px;padding:9px 8px 12px}.clock{font-size:36px}.ico{width:50px;height:50px}.seg button{height:40px}.panel{padding:12px}.who b{font-size:30px}.word{min-height:66px}.tab{gap:5px;padding:7px}}
+@media (prefers-reduced-motion:reduce){.rays,.logo span,.conf,.inR,.inL,.hurry .clock,#peek .card{animation:none}}
+</style>
+</head>
+<body>
+<div class="rays"></div><div class="dots"></div>
+
+<section class="scr" id="start">
+  <div class="seg"></div>
+  <div class="logo" role="img" aria-label="Tabu"><span>T</span><span>A</span><span>B</span><span>U</span></div>
+  <div class="panel grow">
+    <h2>Pakli</h2>
+    <div class="decks" id="decks"></div><p class="left" id="dl"></p>
+    <h2>Csapatok</h2>
+    <div id="teams"></div>
+    <button class="add" id="add">+ Új csapat</button>
+    <p>Magyarázd el a felső szót úgy, hogy se azt, se az alatta lévő ötöt nem mondod ki. Kitalált szó: +1 pont. Passz és kimondott tiltott szó: −1 pont. Volt már: 0 pont, ha nemrég szerepelt a szó.</p>
+  </div>
+  <button class="btn sunb" id="go">Játék indítása</button>
+</section>
+
+<section class="scr" id="ready">
+  <div class="seg"></div>
+  <div class="panel who"><h2>Most jön</h2><b id="rname"></b><p>Add a telefont annak, aki magyaráz. Az ellenfél figyelje a tiltott szavakat.</p></div>
+  <div class="panel grow"><div class="hd"><h2>Állás</h2><span id="rl"></span></div><div id="board"></div></div>
+  <div class="two"><button class="plain" id="finish">Játék vége</button><button class="plain" id="mute"></button></div>
+  <button class="btn sunb" id="round">Kör indítása</button>
+</section>
+
+<section class="scr" id="play">
+  <div class="top"><div class="clock" id="clock">1:00</div><div class="tn" id="tn"></div>
+    <button class="ico" id="pause" aria-label="Szünet"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="card" id="card"><div class="word" id="word"></div><div class="tab" id="tab"></div>
+    <div class="hold"><h2>Szünet</h2><button class="btn sunb" id="resume">Folytatás</button><button class="plain" id="endnow">Kör befejezése</button></div></div>
+  <div class="acts"><button class="btn red" id="pass">Passz<small id="cp"></small></button><button class="btn skip" id="skip">Volt már</button><button class="btn green" id="ok">Következő<small id="co"></small></button></div>
+</section>
+
+<section class="scr" id="summary">
+  <div class="panel grow"><h2 id="sh"></h2>
+    <div class="sum"><div class="s-ok"><b id="s1"></b>kitalálva</div><div class="s-pass"><b id="s2"></b>passz</div><div class="s-tabu"><b id="s3"></b>pont</div></div>
+    <p>Koppints a szóra, ha látni szeretnéd a kártyáját, vagy a színes gombra, ha javítanád az eredményt.</p><div id="list"></div></div>
+  <button class="btn sunb" id="next">Pontok mentése</button>
+</section>
+
+<section class="scr" id="end">
+  <div class="panel win"><h2 id="wh"></h2><b id="wn"></b></div>
+  <div class="panel grow"><h2>Végeredmény</h2><div id="fin"></div></div>
+  <button class="plain" id="cont">Folytatjuk a játékot</button>
+  <button class="btn sunb" id="new">Új játék</button>
+</section>
+
+<div id="peek" role="dialog" aria-modal="true" aria-label="Kártya"><div class="card"><div class="word" id="pw"></div><div class="tab" id="pt"></div></div><button class="btn sunb" id="pc">Bezárás</button></div>
+
+<script>
+'use strict';
+const CARDS=`Lelkiismeret|bűntudat,belső,hang,Tücsök Tihamér,rossz
+Szagol|orr,illat,parfüm,virág,büdös
+Gitár|húr,penget,rock,hangszer,akkord
+Fiók|húz,szekrény,zokni,asztal,rejt
+Újság|hír,papír,cikk,olvas,napilap
+Kína|nagy fal,rizs,panda,népes,Peking
+Csiklandoz|nevet,talp,hónalj,toll,ujj
+Malac|disznó,röfög,rózsaszín,sonka,ól
+Kötény|konyha,főz,megköt,véd,szakács
+Rap|gyors,szöveg,Eminem,rím,hiphop
+Libapecsenye|Márton,sült,madár,párolt káposzta,november
+Kudarc|veszít,siker,rossz,csalódás,vereség
+Holló|fekete,madár,Mátyás,gyűrű,károg
+Mankó|törött,láb,jár,támaszkodik,bot
+Sudoku|számok,négyzet,kilenc,Japán,rejtvény
+Görögország|sziget,Athén,gyros,istenek,tenger
+Beethoven|süket,zeneszerző,Örömóda,Für Elise,szimfónia
+Duna|folyó,Budapest,kék,Tisza,víz
+Pelenka|baba,kaki,csere,popsi,Pampers
+Chips|zacskó,krumpli,sós,ropogós,paprikás
+Edz|izom,súly,terem,sport,izzad
+Kajak|evező,víz,hajó,Kozák Danuta,kenu
+Vuk|róka,Karak,rajzfilm,erdő,simabőrű
+Szék|ül,asztal,láb,támla,bútor
+Jelzőlámpa|piros,zöld,sárga,kereszteződés,megáll
+Hőlégballon|kosár,repül,meleg,lebeg,láng
+Tüntetés|utca,tömeg,tábla,tiltakozik,politika
+Visszapillantó|tükör,autó,hátra,oldalt,sofőr
+Bomba|robban,drót,terrorista,piros,ketyeg
+Fahéj|alma,karácsony,fűszer,barna,tejberizs
+Úttörő|nyakkendő,piros,szocializmus,Csillebérc,szebb jövőt
+Tanár|iskola,diák,jegy,óra,tanít
+Yo-yo|zsinór,fel,le,játék,forog
+Futár|csomag,Foodora,bicikli,kiszállít,pizza
+Piac|kofa,zöldség,friss,alku,csarnok
+Labirintus|eltéved,kijárat,útvesztő,sövény,Minótaurusz
+Elfelejt|emlékszik,memória,jut,eszembe,öreg
+Töltött káposzta|savanyú,rizs,darált hús,karácsony,tejföl
+Tablet|érintőképernyő,iPad,Apple,nagy,telefon
+Árvíz|homokzsák,Duna,gát,eső,kilép
+Szörf|hullám,deszka,tenger,Hawaii,egyensúly
+Pillangó|hernyó,szárny,báb,színes,virág
+Kalóz|hajó,félszemű,kincs,papagáj,kampó
+Függőágy|fa,nyár,ring,pihen,háló
+London|Big Ben,angol,király,piros busz,Temze
+Kórház|beteg,orvos,műtét,ágy,mentő
+Kávé|reggel,koffein,fekete,ébren,tejszín
+Villa|kanál,kés,szúr,eszik,ház
+Szemtanú|látta,bűntény,bíróság,vallomás,rendőr
+Földrajz|térkép,országok,tantárgy,főváros,hegyek
+Mamut|elefánt,jégkorszak,szőrös,kihalt,agyar
+Tó|Balaton,víz,hattyú,horgász,állóvíz
+Állatorvos|kutya,oltás,beteg,rendelő,macska
+Gyógyfürdő|termál,Széchenyi,meleg víz,Hévíz,nyugdíjas
+Csalán|csíp,viszket,tea,gaz,láb
+Tücsök|ciripel,hangya,zene,nyár,este
+Szoboszlai Dominik|foci,Liverpool,válogatott,Lipcse,középpályás
+Csúszda|játszótér,aquapark,gyerek,lefelé,vizes
+Lánykérés|gyűrű,térdel,igen,eljegyzés,feleség
+Emoji|arc,sárga,üzenet,mosoly,érzelem
+Lépcső|fok,emelet,lift,korlát,felmegy
+Vakond|föld alatt,túr,kert,lapát,alagút
+Videokazetta|VHS,szalag,visszateker,film,régi
+Pisai ferde torony|dől,olasz,fénykép,épület,támaszt
+Maffia|olasz,keresztapa,bűnözők,család,Szicília
+Karácsonyfa|december,díszít,fenyő,gömb,ajándék
+Képernyővédő|monitor,buborék,számítógép,kikapcsol,mozog
+Dobogó|első,második,harmadik,érem,áll
+Afrika|kontinens,meleg,szavanna,elefánt,sivatag
+Hörcsög|kerék,ketrec,pofazacskó,kicsi,háziállat
+Személyi igazolvány|fénykép,név,kártya,rendőr,okmányiroda
+Fizika|Newton,Einstein,tantárgy,erő,gravitáció
+Hintó|hercegnő,Hamupipőke,ló,tök,kocsi
+Alföld|sík,puszta,Tisza,búza,lapos
+William Shakespeare|Hamlet,Rómeó,angol,dráma,író
+Kormány|autó,forgat,politika,vezet,miniszter
+Nagypapa|unoka,öreg,bácsi,mama,bajusz
+Betyár|Rózsa Sándor,rabló,puszta,ló,bujdosó
+Angyal|szárny,fehér,ég,glória,karácsony
+Csokoládé|kakaó,tábla,édes,barna,Milka
+Kavics|kő,part,kacsázik,kicsi,cipő
+Indexelés|kanyar,autó,jobbra,villog,jelez
+Súlyemelés|izom,vas,erős,rúd,kiló
+Mókus|mogyoró,fa,vörös,farok,ugrál
+Híradó|tévé,este,hét óra,bemondó,politika
+Megkóstol|íz,falat,kanál,étel,próbál
+Mászik|létra,fa,fel,hegy,baba
+Kaparós sorsjegy|nyer,érme,szerencse,pénz,trafik
+Szabadság|nyaral,szobor,börtön,munka,Petőfi
+Billentyűzet|gépel,betűk,számítógép,gomb,ír
+Strucc|homok,fej,fut,madár,tojás
+Hofi Géza|humorista,Kádár,kabaré,színpad,parodista
+Kamion|nagy,sofőr,szállít,autópálya,teher
+Tolltartó|iskola,ceruza,cipzár,táska,pad
+Elon Musk|Tesla,SpaceX,Twitter,gazdag,Mars
+Népdal|énekel,régi,Kodály,magyar,Tavaszi szél
+Siet|gyors,késik,idő,rohan,lassan
+Bajusz|orr,férfi,szőr,pödör,macska
+Euró|pénz,unió,német,forint,valuta
+Törpe|kicsi,hét,Hófehérke,szakáll,bánya
+Nyalóka|pálca,édes,cukorka,Chupa Chups,gyerek
+Mesterséges intelligencia|ChatGPT,robot,okos,gép,kérdez
+Nyaraló|Balaton,ház,pihen,telek,szabadság
+Sarki fény|északi,Norvégia,zöld,ég,Izland
+Németország|Berlin,sör,Merkel,autó,kolbász
+Pilóta|repülő,vezet,fülke,felszáll,levegő
+Somlói galuska|piskóta,csoki,tejszínhab,dió,desszert
+Sál|nyak,tél,meleg,kötött,szurkoló
+Tető|ház,cserép,fent,macska,ázik
+Diszkó|tánc,zene,gömb,buli,éjszaka
+Repülőtér|Ferihegy,gép,csomag,biztonsági,felszáll
+Buszsofőr|vezet,megálló,utas,jegy,BKV
+Fest|ecset,fal,szín,kép,vászon
+Black Friday|november,leárazás,akció,vásárlás,fekete
+Kaszkadőr|veszélyes,film,helyettesít,színész,trükk
+Verseny|győz,első,futam,díj,rajt
+Kacsa|hápog,tó,Donald,madár,csőr
+Zászló|piros-fehér-zöld,ország,lobog,rúd,jelkép
+Asztal|szék,láb,ebéd,fa,bútor
+Veszekszik|kiabál,mérges,pár,vita,békül
+Ábécé|betűk,A,sorrend,elsős,Z
+Mém|vicces,internet,kép,felirat,humor
+Víziló|Afrika,nagy,folyó,száj,kövér
+Kérdez|válasz,tanár,miért,kíváncsi,riporter
+Úszómester|medence,ment,Baywatch,strand,fullad
+Limuzin|hosszú,luxus,fekete,sztár,sofőr
+Brokkoli|zöld,fa,zöldség,gyerek,egészséges
+Ugrókötél|bokszoló,edzés,gyerek,láb,forgat
+Hangszóró|zene,JBL,basszus,Bluetooth,koncert
+Randizik|vacsora,Tinder,mozi,pár,első
+Gyógyszerész|patika,recept,fehér,tabletta,kiad
+Palacsinta|lekvár,serpenyő,vékony,nutella,feltekerni
+Kalauz|vonat,jegy,ellenőriz,lyukaszt,vasút
+Remete|egyedül,barlang,magány,elvonul,erdő
+QR-kód|négyzet,telefon,beolvas,fekete,kamera
+Öltöny|férfi,zakó,esküvő,elegáns,állásinterjú
+Ablaktörlő|autó,eső,szélvédő,mozog,lapát
+Leonardo DiCaprio|Titanic,Oscar,medve,színész,Eredet
+Walkman|kazetta,zene,Sony,hordozható,régi
+Hawaii|sziget,szörf,virágfüzér,pizza,Amerika
+Piramis|Egyiptom,fáraó,háromszög,múmia,sivatag
+Hosszabbító|konnektor,kábel,áram,dugó,foci
+Hétfő|hétvége,első,munka,utál,Garfield
+Autópálya|gyors,matrica,sáv,130,M7
+Nagymama|unoka,öreg,süti,kötöget,anya
+Szakács|főz,konyha,étterem,sapka,recept
+Gleccser|jég,hegy,olvad,lassú,Izland
+Ágy|alszik,matrac,párna,éjszaka,hálószoba
+Szótár|nyelv,szavak,fordít,angol,könyv
+Csuklás|ijeszt,emleget,víz,levegő,rekeszizom
+Spagetti|olasz,tészta,bolognai,villa,hosszú
+Bankkártya|PIN,fizet,Visa,automata,plasztik
+Krumpli|burgonya,hámoz,sült,püré,bogár
+Szakít|pár,vége,sír,szerelem,barátnő
+Prezentáció|PowerPoint,dia,előad,kivetítő,közönség
+Narancs|C-vitamin,gyümölcs,lé,hámoz,déligyümölcs
+Vonat|sín,MÁV,késik,kalauz,mozdony
+Lyukasóra|iskola,szabad,tanár,szünet,hiányzik
+Buszmegálló|vár,menetrend,pad,felszáll,jármű
+Leonardo da Vinci|Mona Lisa,festő,olasz,feltaláló,reneszánsz
+Kártyavár|összedől,lap,épít,instabil,torony
+Titkosírás|kód,üzenet,megfejt,kém,jelek
+Bújócska|elbújik,keres,számol,játék,hunyó
+Csillag|éjszaka,ég,fényes,öt,távcső
+Páva|farok,toll,szép,színes,büszke
+Stoppol|hüvelykujj,autó,út,felvesz,ingyen
+Oroszország|Moszkva,Putyin,vodka,hideg,nagy
+Óvoda|gyerek,kicsi,játszik,iskola,jel
+Pénztáros|bolt,kassza,vonalkód,fizet,blokk
+Hentes|hús,bárd,véres,disznó,vág
+Horrorfilm|ijesztő,félelem,sikít,vér,mozi
+Erkély|lakás,virág,Júlia,korlát,kiáll
+Képeslap|nyaralás,bélyeg,posta,üdvözlet,küld
+Nyári szünet|iskola,június,vakáció,diák,szabad
+Szimpla Kert|romkocsma,Budapest,Kazinczy,buli,turista
+Szánkó|hó,tél,domb,gyerek,húz
+Fecske|villa,tavasz,fészek,madár,vándorol
+Siófok|Balaton,buli,part,déli,Petőfi sétány
+Sör|korsó,hab,komló,csapolt,kocsma
+Dugóhúzó|bor,üveg,parafa,kinyit,csavar
+Zombi|élőhalott,agy,lassú,harap,film
+Szomorúság|sír,könny,érzés,rossz,bánat
+Korcsolya|jég,penge,tél,él,műjég
+Dolgozik|pénz,állás,főnök,iroda,fizetés
+Pincér|étterem,tálca,borravaló,rendel,kiszolgál
+Kézilabda|kapu,Veszprém,Győr,dob,hét méter
+Rádió|zene,hallgat,adó,hullám,Petőfi
+Gyomor|emészt,has,étel,sav,korog
+Tepertő|zsír,pogácsa,disznó,ropogós,hagyma
+Másnaposság|alkohol,fejfájás,buli,reggel,hányinger
+Süsü|sárkány,egyfejű,Bodrogi,kedves,báb
+Pokol|ördög,forró,Dante,bűnös,mennyország
+Sárga lap|bíró,foci,piros,figyelmeztet,szabálytalan
+Szent Korona|István,Parlament,kereszt,ferde,király
+Hófehérke|hét törpe,alma,tükör,hercegnő,mostoha
+Felhőkarcoló|magas,emelet,New York,épület,lift
+Defekt|gumi,lyukas,autó,pumpa,csere
+Nevet|vicc,vidám,haha,mosoly,humor
+Dob|üt,hangszer,ritmus,zenekar,hangos
+Orvos|beteg,kórház,recept,fehér,gyógyít
+Ajtó|kilincs,bejárat,nyit,kopog,küszöb
+Ugrik|láb,magas,béka,kötél,levegő
+Fantázia|képzel,kreatív,kitalál,gyerek,álmodik
+Templom|harang,pap,mise,torony,Isten
+Darázs|csíp,fullánk,sárga,fekete,fészek
+Főnök|munka,utasít,cég,vezető,beosztott
+Ördög|pokol,szarv,piros,villa,gonosz
+Munkanélküli|állás,segély,keres,kirúg,pénz
+Reggelizik|korán,tojás,pirítós,kávé,eszik
+Méz|méh,édes,akác,üveg,ragad
+Fürdőruha|strand,bikini,nyár,úszik,vizes
+Esernyő|nedves,Mary Poppins,vihar,nyél,összecsuk
+Szomjúság|víz,iszik,száraz,sivatag,éhes
+Jegyellenőr|metró,bírság,bérlet,BKV,bliccel
+Cipőfűző|masni,köt,kibomlik,láb,zsinór
+Katica|pötty,piros,bogár,szerencse,hét
+Diéta|fogyás,kalória,étel,saláta,kiló
+Hegedű|vonó,húr,hangszer,cigányzenész,áll
+Mennyország|Isten,angyalok,halál,felhő,pokol
+Spórol|pénz,malacpersely,takarékos,költ,gyűjt
+Gyilkosság|öl,halott,Cluedo,nyomozó,kés
+Lottó|öt,szám,nyer,milliárd,szelvény
+Hacker|feltör,számítógép,jelszó,kód,bűnöző
+Börtön|rács,rab,cella,elítélt,őr
+Cukor|édes,fehér,répa,kocka,kávé
+Özvegy|meghal,férj,fekete,feleség,egyedül
+Múzeum|kiállítás,festmény,tárlat,régi,belépő
+Kukás|szemét,narancssárga,autó,hajnal,kidob
+Papucs|otthon,láb,férj,strand,kényelmes
+Póló|ing,rövid,ujj,felvesz,pamut
+Régész|ás,csont,Indiana Jones,ókor,lelet
+Öltözködik|ruha,reggel,nadrág,szekrény,felvesz
+Hóember|répa,tél,golyó,seprű,Olaf
+Kilátó|torony,hegy,messze,lépcső,panoráma
+Karfiol|fehér,rántott,rózsa,zöldség,fej
+Ásítás|álmos,száj,ragályos,unalmas,fáradt
+Bélyeg|boríték,gyűjtő,posta,nyal,levél
+Trombita|fúj,réz,hangszer,Louis Armstrong,hangos
+Vasaló|ruha,ing,gőz,forró,gyűrött
+Lóhere|négy,szerencse,zöld,levél,ír
+Mátyás király|igazságos,holló,álruha,Corvina,ezres
+Kapufa|foci,labda,gól,lécre,majdnem
+Kürt|fúj,Lehel,hangszer,vadász,szarv
+Koponya|fej,csont,kalóz,agy,Hamlet
+Borotválkozik|szakáll,penge,hab,férfi,arc
+Polip|nyolc,kar,csáp,tinta,tenger
+Napozik|strand,barna,krém,törölköző,leég
+Arany|drága,érem,sárga,fém,rúd
+Bowling|golyó,tíz,bábu,gurít,cipő
+Kapucni|pulcsi,fej,Piroska,eső,kabát
+Gól|kapu,foci,lő,labda,háló
+Gorilla|majom,nagy,szőrös,King Kong,mell
+New York|Szabadság-szobor,Manhattan,nagy alma,város,felhőkarcoló
+Magány|egyedül,szomorú,társ,remete,üres
+Tyúk|tojás,kotkodácsol,csibe,kakas,ketrec
+Kozmetikus|arc,bőr,szemöldök,pattanás,szalon
+Kullancs|vér,fű,csipesz,Lyme,oltás
+Ló|vágtat,nyereg,zab,pata,patkó
+Balaton|tó,lángos,magyar tenger,nyaral,Siófok
+Stadion|foci,lelátó,szurkoló,pálya,Puskás
+Levendula|lila,illat,Tihany,Provence,moly
+Miniszterelnök|ország,kormány,vezet,párt,politika
+Kukorica|sárga,cső,popcorn,csutka,főtt
+Hálózsák|kemping,sátor,alszik,cipzár,éjszaka
+Helyesírás|nyelvtan,hiba,szabály,betű,magyartanár
+Sorban áll|vár,pénztár,posta,türelem,egymás mögött
+Limonádé|citrom,víz,jég,nyár,cukor
+Szaxofon|jazz,fúj,hangszer,réz,Lisa Simpson
+Gépel|billentyűzet,számítógép,ujj,betű,gyors
+Mentős|sziréna,baleset,hordágy,104,kórház
+Agglegény|egyedül,férfi,nős,lakás,házasság
+Eső|esernyő,felhő,víz,csepp,ázik
+Lájk|Facebook,hüvelykujj,tetszik,kék,nyom
+Trónok harca|sárkány,Westeros,Jon Snow,sorozat,tél
+Karmester|zenekar,pálca,vezényel,frakk,zene
+Kocsma|sör,pult,részeg,ivó,csapos
+Napszemüveg|sötét,strand,nyár,Ray-Ban,véd
+Laptop|hordozható,számítógép,összecsuk,Apple,akkumulátor
+Szúnyog|csíp,vér,nyár,zümmög,viszket
+Fodrász|haj,olló,vág,szárít,szalon
+Függöny|ablak,színház,sötét,anyag,karnis
+Hóhér|akaszt,bárd,csuklya,kivégez,fej
+Százalék|rész,akció,arány,jel,matek
+Fesztivál|Sziget,zene,sátor,nyár,koncert
+Vígjáték|nevet,vicces,film,humor,komédia
+Istálló|széna,Jézus,tehén,jászol,trágya
+Repülőgép|pilóta,szárny,felszáll,Wizz Air,magas
+Hűtőszekrény|hideg,konyha,étel,fagyasztó,mágnes
+Pihen|kanapé,fáradt,hétvége,fekszik,nyaralás
+Karate|öv,Japán,rúg,ütés,Kid
+Nád|Balaton,tető,vízpart,szál,mocsár
+Zseb|nadrág,pénz,kéz,telefon,tolvaj
+Királylány|herceg,sárkány,torony,korona,mese
+Plakát|fal,reklám,utca,ragaszt,választás
+Modell|kifutó,divat,szép,vékony,fotó
+Túró|Rudi,tehén,tej,fehér,rögös
+Taxisofőr|sárga,kocsi,utas,cím,Uber
+Ady Endre|költő,Léda,Csinszka,Nyugat,vers
+Hernyó|pillangó,báb,levél,káposzta,telhetetlen
+Hagyomány|régi,szokás,ünnep,nép,ősök
+Majom|banán,fa,csimpánz,állatkert,mászik
+Gellért-hegy|Budapest,szobor,Citadella,Duna,püspök
+Paradicsom|piros,ketchup,zöldség,saláta,lé
+Madárijesztő|szántóföld,varjú,szalma,Óz,kalap
+Hálóing|alszik,nő,ágy,pizsama,este
+Porszívó|takarítás,szőnyeg,zsák,kosz,zajos
+Megbeszélés|iroda,kolléga,meeting,Zoom,tárgyaló
+Rendező|film,csapó,szék,színész,forgat
+Ballagás|tarisznya,iskola,végzős,virág,énekel
+Tavasz|virág,március,évszak,tél,rügy
+Keresztanya|tündér,rokon,ajándék,gyerek,templom
+Mákos guba|kifli,karácsony,tej,cukor,desszert
+Mozi|film,popcorn,vászon,jegy,sötét
+Fizet|pénz,kártya,számla,étterem,bolt
+Fék|megáll,pedál,autó,lassít,kézi
+Tök|Halloween,narancssárga,mag,faragni,kocsi
+Horkolás|alszik,hangos,éjszaka,férj,orr
+Ujjlenyomat|rendőr,egyedi,telefon,bűnöző,tinta
+Lemezjátszó|bakelit,tű,zene,forog,DJ
+Gyűrű|ujj,eljegyzés,Frodó,arany,esküvő
+Csal|puska,kártya,szabály,hazudik,vizsga
+Fazék|leves,fedő,főz,lábas,edény
+Garancia|elromlik,két év,javít,bolt,csere
+Ananász|tüskés,sárga,pizza,trópusi,SpongyaBob
+Szalagavató|keringő,tánc,végzős,ruha,gimnázium
+Pap|templom,mise,Isten,esküvő,gyónás
+Fogkefe|száj,krém,sörte,reggel,este
+Iskolatáska|hát,könyvek,nehéz,cipel,diák
+Rántott hús|panír,tojás,liszt,zsemlemorzsa,vasárnap
+Rizs|Kína,fehér,szem,köret,főz
+Bankrabló|maszk,pénz,pisztoly,széf,menekül
+Vívás|kard,tőr,sisak,párbaj,Szilágyi Áron
+Netflix|sorozat,film,előfizetés,piros,néz
+Joghurt|gyümölcs,tej,pohár,kanál,görög
+Elem|távirányító,lemerül,ceruza,töltés,pozitív
+Biztonsági öv|autó,becsatol,véd,baleset,kattan
+Aláírás|név,toll,szerződés,papír,kézzel
+Zuhany|víz,fürdő,rózsa,mos,kabin
+Eltéved|térkép,erdő,út,GPS,labirintus
+Hátizsák|iskola,túra,váll,táska,pakol
+Remeg|hideg,fél,kocsonya,kéz,reszket
+Szaloncukor|karácsonyfa,csomagolás,zselé,csokoládé,akaszt
+Koncert|zene,színpad,énekes,jegy,tömeg
+Vakarózik|viszket,köröm,szúnyog,bőr,hát
+Répa|nyúl,narancssárga,zöldség,hóember,orr
+Kezet fog|köszön,üzlet,bemutatkozás,ráz,tenyér
+Nyaralás|tenger,szabadság,pihen,nyár,utazik
+Farm|állat,tehén,traktor,gazda,vidék
+Ápoló|kórház,beteg,nővér,fehér,injekció
+Kenyérpirító|reggeli,szelet,kiugrik,ropogós,toast
+Julius Caesar|Róma,Brutus,császár,saláta,Kleopátra
+YouTube|videó,feliratkozik,csatorna,Google,reklám
+Állatkert|majom,ketrec,elefánt,belépő,Budapest
+Kosárlabda|gyűrű,palánk,NBA,pattogtat,magas
+Várakozik|busz,türelem,idő,sor,orvos
+Napszúrás|meleg,strand,fej,kalap,rosszullét
+Aranyérem|első,győztes,nyak,dobogó,ezüst
+Naplemente|este,nyugat,romantikus,piros,tengerpart
+Cristiano Ronaldo|foci,portugál,Messi,Real Madrid,hetes
+Svédasztal|hotel,tányér,korlátlan,reggeli,szed
+Dicsekszik|büszke,nagyképű,mond,henceg,eredmény
+Kávézó|cappuccino,sütemény,asztal,Starbucks,ital
+Lovaglás|nyereg,ló,ugrat,póni,sisak
+Hungarikum|magyar,különleges,pálinka,érték,Tokaj
+Részeg|alkohol,ittas,sör,dülöngél,másnapos
+Halloween|tök,október,jelmez,csoki,csalunk
+Róka|ravasz,vörös,Vuk,farok,liba
+Láz|beteg,hőmérő,meleg,homlok,38
+Mozart|zeneszerző,Salzburg,csokigolyó,csodagyerek,Varázsfuvola
+Kombájn|arat,búza,nagy,mező,gép
+Tükör|néz,arc,üveg,hét év,mondd
+Háromszög|Pitagorasz,sarok,oldal,forma,matek
+Földműves|gazda,traktor,búza,arat,paraszt
+Jelszó|titkos,belép,elfelejt,csillag,felhasználónév
+Főzelék|spenót,borsó,sűrű,menza,feltét
+Gomba|erdő,mérgező,kalap,szedni,rántott
+Szalonna|disznó,füstölt,süt,nyárs,zsír
+Pingvin|Déli-sark,frakk,madár,totyog,jég
+Szabó|ruha,varr,öltöny,centi,méret
+Paprika|csípős,Szeged,piros,Kalocsa,fűszer
+Bábszínház|gyerek,kesztyű,Süsü,előadás,paraván
+Vasal|ruha,ing,forró,gőz,gyűrött
+Spenót|Popeye,zöld,főzelék,erő,levél
+Nyakkendő|öltöny,csomó,férfi,ing,elegáns
+Jóbarátok|sorozat,Joey,Ross,Rachel,kávézó
+Bécs|Ausztria,schnitzel,Schönbrunn,főváros,karácsonyi vásár
+Csend|hang,zaj,könyvtár,halk,nyugalom
+Flamingó|rózsaszín,láb,madár,egy,víz
+Michael Jackson|popkirály,Thriller,moonwalk,kesztyű,énekes
+Simpson család|sárga,Homer,Bart,rajzfilm,Springfield
+Horgony|hajó,nehéz,tenger,tetoválás,lánc
+Drón|repül,kamera,propeller,távirányító,fentről
+Izzad|meleg,hónalj,edzés,víz,büdös
+E-mail|levél,Gmail,küld,kukac,cím
+Kanál|leves,villa,eszik,evőeszköz,hajlít
+Kukac|alma,e-mail,csali,hernyó,cím
+Bizonyítvány|jegyek,év vége,iskola,június,osztályzat
+Harkály|kopog,fa,csőr,madár,doktor
+Dugó|autó,reggel,áll,forgalom,bor
+Bud Spencer|pofon,nagydarab,Piedone,bab,Terence Hill
+Kém|titkos,James Bond,álnév,megfigyel,ügynök
+Turul|madár,magyar,Emese,monda,sas
+Tokaji aszú|bor,édes,puttony,szőlő,hegyalja
+Harisnya|láb,nő,nejlon,szemfut,vékony
+Hamupipőke|cipő,üveg,éjfél,bál,mostoha
+Türelem|vár,rózsa,nyugodt,sietség,horgász
+Anyák napja|május,virág,vers,első vasárnap,ajándék
+Gladiátor|Colosseum,Róma,kard,aréna,Russell Crowe
+Mosogatógép|tányér,tabletta,konyha,piszkos,edény
+Népviselet|ruha,hagyomány,falu,hímzés,szoknya
+Iszik|víz,pohár,szomjas,ital,száj
+Malacpersely|pénz,gyűjt,spórol,összetör,apró
+Kisfröccs|bor,szóda,egy deci,nagy,ital
+Térdel|láb,templom,lánykérés,föld,imádkozik
+Retikül|nő,táska,rúzs,váll,kézi
+Távcső|messze,csillag,néz,nagyít,vadász
+Redőny|ablak,sötét,lehúz,árnyékol,reggel
+Serpenyő|palacsinta,tojás,süt,nyél,teflon
+Tea|forró,citrom,filter,angol,méz
+Szégyen|elpirul,kínos,ciki,arc,takar
+Elbújik|játék,keres,szekrény,rejt,megtalál
+Alkudozik|ár,piac,olcsó,bazár,engedmény
+Bika|szarv,torreádor,piros,tehén,csillagjegy
+Klíma|hideg,nyár,levegő,légkondi,hűt
+Fokhagyma|vámpír,szag,gerezd,csípős,fűszer
+Home office|otthon,laptop,Covid,munka,pizsama
+Válás|házasság,vége,ügyvéd,különköltözik,gyerek
+Bérlet|BKV,havi,utazik,jegy,busz
+Vírus|beteg,számítógép,Covid,fertőz,baktérium
+Jogosítvány|vezet,vizsga,KRESZ,autó,forgalmi
+Kopjafa|temető,Erdély,sír,faragott,székely
+Elájul|rosszul,földre,vér,eszméletlen,sápadt
+Fülbevaló|ékszer,lyuk,lóg,nő,arany
+Titanic|hajó,jéghegy,DiCaprio,elsüllyed,film
+Lekvár|gyümölcs,üveg,barack,befőz,kenyér
+Csomagol|ajándék,bőrönd,papír,utazás,masni
+Mellény|ujjatlan,láthatósági,ment,visel,öltöny
+Szurkoló|csapat,sál,stadion,kiabál,meccs
+Húsvét|nyúl,tojás,locsol,sonka,vasárnap
+Önéletrajz|munka,tapasztalat,jelentkezik,CV,iskola
+Tündér|szárny,varázspálca,fog,kívánság,Csingiling
+Születésnap|torta,gyertya,ajándék,évente,buli
+Kókuszdió|pálma,tej,sziget,kemény,trópusi
+Köntös|fürdő,reggel,Hugh Hefner,puha,megköt
+Simogat|kéz,macska,puha,gyengéd,kutya
+Busójárás|Mohács,maszk,farsang,tél,ijesztő
+Mars|vörös,bolygó,csoki,űr,Elon Musk
+Citrom|savanyú,sárga,tea,facsar,C-vitamin
+Zenekar|dob,gitár,együttes,karmester,koncert
+Menyasszonyi ruha|fehér,esküvő,fátyol,uszály,oltár
+Gödöllő|Sisi,kastély,HÉV,Budapest,Erzsébet
+Zsonglőrködik|labda,cirkusz,három,dob,elkap
+Tehén|tej,bőg,boci,fű,Milka
+Malom|búza,liszt,szél,Don Quijote,kerék
+Wifi|internet,jelszó,router,kapcsolódik,vezeték nélküli
+Varázsló|pálca,Gandalf,szakáll,Harry Potter,bűbáj
+Dudál|autó,hangos,kormány,ideges,dugó
+Bejgli|karácsony,mák,dió,tekercs,szelet
+Cukrász|torta,sütemény,krém,édes,fagylalt
+Origami|papír,hajtogat,Japán,daru,forma
+Jégeső|kár,autó,vihar,golyó,nyár
+Padlás|tető,ház,kacatok,pókháló,feljárat
+Sorozat|epizód,évad,Netflix,film,részek
+Barlang|cseppkő,denevér,sötét,medve,ősember
+Vihar|villám,szél,dörgés,eső,Balaton
+Ásó|föld,kert,gödör,lapát,sír
+Tigris|csíkos,narancssárga,macska,India,ragadozó
+TikTok|kínai,videó,rövid,tánc,görget
+Naptár|hónap,év,dátum,hét,január
+Görkorcsolya|kerék,láb,park,gurul,cipő
+Düh|mérges,ideges,vörös,kiabál,harag
+Charlie Chaplin|némafilm,bajusz,kalap,sétapálca,vicces
+Kebab|török,hús,nyárs,csípős,utca
+Párna|fej,puha,ágy,toll,alszik
+Flörtöl|kacsint,bár,udvarol,bók,tetszik
+Papírsárkány|szél,zsinór,ősz,repül,mező
+Fényképez|gép,kattint,mosoly,telefon,vaku
+Kakaó|tej,por,barna,csiga,reggeli
+Oltás|védő,koronavírus,szúr,injekció,kar
+Köd|látni,fehér,ősz,autó,London
+Podcast|hallgat,beszélget,adás,Spotify,epizód
+Pályaudvar|vonat,Keleti,sín,peron,utazik
+Pókháló|sarok,ragad,légy,szövés,padlás
+Szuperhős|köpeny,megment,Marvel,Batman,erő
+Bundás kenyér|tojás,olaj,reggeli,süt,szelet
+Zongora|billentyű,fekete,fehér,hangszer,Liszt
+Szempillaspirál|fekete,smink,nő,kefe,festék
+Celeb|híres,tévé,bulvár,sztár,influenszer
+Tű|cérna,szúr,varr,hegyes,szénakazal
+Csónak|evező,tó,víz,fa,ladik
+Benzin|tankol,üzemanyag,drága,autó,liter
+Pizza|olasz,kerek,feltét,szelet,doboz
+Halászlé|ponty,Szeged,Baja,karácsony,leves
+Fagyasztó|hideg,hűtő,jég,mirelit,mínusz
+Milák Kristóf|úszó,pillangó,olimpia,világcsúcs,medence
+Postás|levél,csomag,bicikli,kutya,csenget
+Bankautomata|pénz,PIN,kártya,kivesz,fal
+Cseresznye|piros,fül,mag,fa,meggy
+Szemöldök|arc,csipesz,szőr,felvon,homlok
+Badacsony|Balaton,bor,hegy,bazalt,szőlő
+Szem|lát,kék,néz,pislog,arc
+Hűtőmágnes|konyha,nyaralás,szuvenír,ajtó,gyűjt
+Kakas|kukorékol,tyúk,hajnal,taréj,ébreszt
+Tolmács|nyelv,fordít,beszél,külföldi,fülhallgató
+Szusi|Japán,hal,rizs,pálcika,nyers
+Betlehem|Jézus,jászol,három királyok,karácsony,csillag
+Ököl|kéz,üt,boksz,szorít,ujjak
+Király|korona,trón,ország,kastély,sakk
+Rigó Jancsi|csokoládé,sütemény,cigányprímás,kocka,cukrászda
+Lustaság|fekszik,semmi,kanapé,henyél,Garfield
+Ügyvéd|bíróság,tárgyalás,per,törvény,vádlott
+Szitakötő|szárny,tó,rovar,helikopter,repül
+Fűrész|fa,vág,fog,éles,asztalos
+Vitamin|C,egészség,gyümölcs,tabletta,narancs
+Paprikás krumpli|kolbász,egytálétel,virsli,bogrács,burgonya
+Sült krumpli|hasáb,ketchup,olaj,burgonya,McDonald's
+Roller|kerék,elektromos,Lime,gurul,kormány
+Kecske|mekeg,szakáll,sajt,káposzta,tej
+Láma|köp,Peru,gyapjú,Dél-Amerika,hegy
+Mézga család|rajzfilm,Géza,Aladár,Paula,Máris
+Vidámpark|hullámvasút,körhinta,vattacukor,Budapest,gyerek
+Feltaláló|Edison,ötlet,új,szabadalom,Rubik
+Hasmenés|vécé,kaki,híg,beteg,gyomor
+Könyvelő|adó,számla,szám,NAV,cég
+Bugyi|nő,fehérnemű,csipke,tanga,alul
+Vadász|puska,erdő,szarvas,lő,trófea
+Kabát|tél,meleg,gomb,fogas,felvesz
+Osztálykirándulás|busz,iskola,diákok,erdei,év vége
+Hárfa|húr,angyal,hangszer,nagy,penget
+Fradi|Ferencváros,zöld,foci,sas,szurkoló
+Okostelefon|érintőképernyő,iPhone,alkalmazás,Android,mobil
+Névnap|naptár,köszönt,évente,ajándék,hívják
+Szénakazal|tű,mező,szalma,keres,kupac
+Bikini|kétrészes,strand,nő,fürdőruha,nyár
+Napóleon|francia,császár,alacsony,Waterloo,kalap
+Hiúz|macska,fül,vad,szem,erdő
+Kirándul|erdő,hegy,hátizsák,természet,szendvics
+Uborka|zöld,kovászos,savanyú,saláta,tzatziki
+Pálinka|feles,szilva,erős,házi,szesz
+Kertész|virág,ültet,metsz,öntöz,növény
+Szabadnap|munka,pihen,otthon,kivesz,ünnep
+Karambol|autó,ütközik,baleset,törik,koccan
+Köröm|lakk,ujj,rág,vág,kéz
+Letöltés|internet,fájl,torrent,ment,feltölt
+Autó|négy,kerék,vezet,kocsi,kormány
+Gumicsizma|eső,pocsolya,sár,láb,vízálló
+Szerződés|aláír,ügyvéd,papír,megállapodás,fél
+Fülhallgató|zene,AirPods,vezeték,hang,telefon
+Gólya|kémény,fészek,gyerek,béka,hosszú
+Toboz|fenyő,barna,erdő,mókus,tűlevél
+Álmodik|éjszaka,alszik,rémes,vágy,képzel
+Jéghegy|Titanic,csúcs,óceán,hideg,saláta
+Oázis|sivatag,víz,pálma,zenekar,pihen
+Bor|szőlő,pince,Tokaj,vörös,pohár
+Karkötő|csukló,ékszer,kéz,barátság,fesztivál
+A Gyűrűk Ura|Frodó,Gandalf,film,Tolkien,Mordor
+Mosógép|ruha,centrifuga,por,forog,piszkos
+Pulóver|meleg,kötött,gyapjú,nagymama,felvesz
+Gödör|ás,föld,mély,lyuk,beleesik
+Bűvész|nyúl,kalap,trükk,pálca,kártya
+Féltékenység|irigy,megcsal,pár,zöld,barátnő
+Instagram|kép,story,követő,szűrő,influenszer
+Árnyék|fény,sötét,követ,fa,hűvös
+Torna|szőnyeg,gyűrű,korlát,cigánykerék,iskola
+Tűz|meleg,láng,forró,ég,füst
+Svájc|óra,csokoládé,bank,Alpok,semleges
+Facebook|Zuckerberg,lájk,ismerős,kék,közösségi
+Számla|fizet,áram,csekk,posta,bank
+Videojáték|PlayStation,konzol,kontroller,gép,Mario
+Forma-1|autó,Hungaroring,verseny,Ferrari,Hamilton
+Köp|nyál,láma,száj,szotyi,föld
+Szökőév|február,29,négy,nap,366
+Konzervnyitó|doboz,fém,éles,konyha,kinyit
+Rinocérosz|szarv,szürke,Afrika,vastag,bőr
+Akkumulátor|töltés,telefon,lemerül,autó,energia
+Letartóztatás|rendőr,bilincs,bűnöző,jogai,börtön
+Beszállókártya|repülő,reptér,jegy,ülés,kapu
+Szilva|lekvár,gombóc,kék,pálinka,aszalt
+Kolumbusz Kristóf|Amerika,felfedező,hajó,1492,India
+Mágnes|vas,vonz,hűtő,pólus,patkó
+Alagút|sötét,hegy,Budapest,autó,vége
+Sapka|fej,tél,hideg,kötött,fül
+Fűnyíró|kert,zöld,szombat,vág,hangos
+Erzsébet királyné|Sisi,Ferenc József,Gödöllő,bajor,szép
+Őrangyal|vigyáz,véd,szárny,mennyország,láthatatlan
+Légiutas-kísérő|stewardess,repülő,ital,mentőmellény,udvarias
+Görögdinnye|piros,mag,nyár,zöld,nagy
+Földrengés|remeg,Richter,ház,összedől,katasztrófa
+SpongyaBob|sárga,Patrik,tenger,ananász,herkentyű
+Tudós|kísérlet,labor,Einstein,kutat,okos
+Jelmez|farsang,Halloween,beöltözik,buli,szuperhős
+Vőlegény|esküvő,öltöny,férfi,feleség,oltár
+Vincent van Gogh|fül,festő,napraforgó,holland,csillagos éj
+Tabletta|gyógyszer,bevesz,víz,fáj,lenyel
+Koala|Ausztrália,eukaliptusz,maci,alszik,fa
+Kocsmáros|csapos,sör,pult,ital,kiszolgál
+Tolvaj|lop,zseb,bűnöző,elvesz,rendőr
+Pingpong|asztal,ütő,labda,kínai,háló
+Csokornyakkendő|szmoking,pillangó,férfi,elegáns,masni
+Micimackó|méz,Malacka,pocak,sárga,Füles
+Nyelv|száj,beszél,ízlel,idegen,kidug
+Szerencse|négylevelű,lottó,kéményseprő,patkó,véletlen
+Gyógyszertár|patika,recept,tabletta,kígyó,vesz
+Trambulin|ugrál,rugó,magas,gyerek,szaltó
+Taylor Swift|énekesnő,szőke,Eras,amerikai,Shake It Off
+Sziget|tenger,lakatlan,pálma,Robinson,Margit
+Vaj|kenyér,ken,tej,margarin,sárga
+Sodrófa|tészta,nyújt,konyha,feleség,henger
+Adó|NAV,fizet,állam,százalék,bevallás
+Repülő szőnyeg|Aladdin,mese,lebeg,Kelet,perzsa
+Múmia|Egyiptom,gézbe,halott,szarkofág,fáraó
+Temető|sír,halott,virág,mindenszentek,koporsó
+Vegetáriánus|hús,zöldség,állat,saláta,vegán
+Tom és Jerry|macska,egér,üldöz,rajzfilm,sajt
+Kopasz|fej,haj,fényes,tar,férfi
+Valentin-nap|február,szerelmesek,szív,rózsa,ajándék
+Vaddisznó|erdő,agyar,Obelix,vadász,makk
+Izomláz|edzés,fáj,másnap,sport,nyújt
+Zuhanyozik|víz,fürdőszoba,szappan,meztelen,tiszta
+Kamasz|tini,pattanás,lázad,tizenéves,hormon
+Kaszinó|rulett,póker,pénz,Las Vegas,szerencse
+Fekvőtámasz|kar,izom,föld,edzés,nyom
+Magassarkú|cipő,nő,tűsarok,elegáns,kopog
+Hamutartó|cigi,csikk,dohányzik,füst,elnyom
+Eszik|étel,száj,éhes,villa,ebéd
+Lakótelep|panel,szocializmus,emelet,tömb,Újpalota
+Dobostorta|karamell,csokoládé,cukrász,szelet,tető
+Kínai nagy fal|hosszú,űrből,mongol,őrtorony,véd
+Szoknya|nő,láb,mini,skót,visel
+Antarktisz|pingvin,hideg,jég,dél,kontinens
+Háború|béke,katona,fegyver,csata,világ
+Suttog|halk,fül,titok,beszél,kiabál
+HÉV|zöld,Szentendre,Budapest,vonat,Csepel
+Jóga|nyújt,matrac,India,lélegzik,póz
+Akció|olcsó,bolt,százalék,Black Friday,film
+Sündisznó|tüske,labda,alma,éjszaka,szúr
+Mona Lisa|Leonardo,mosoly,Párizs,festmény,Louvre
+Űrhajós|rakéta,Hold,szkafander,NASA,súlytalan
+Matróz|hajó,csíkos,tenger,Popeye,kapitány
+Ejtőernyő|ugrik,repülő,magas,lebeg,kinyílik
+Bolygó|Mars,Föld,naprendszer,kering,űr
+Töltött paprika|rizs,hús,paradicsomszósz,zöldség,krumpli
+Táncol|zene,mozog,buli,pár,lép
+Túlóra|munka,késő,este,pluszpénz,iroda
+Plüssmaci|játék,puha,ölel,gyerek,alszik
+Nyaklánc|arany,ékszer,medál,gyöngy,akaszt
+Könyvtár|olvas,csend,kölcsönöz,polc,kötet
+Hőmérő|láz,fok,higany,hideg,hónalj
+Jégkrém|pálcika,hideg,nyár,Magnum,fagyasztó
+Mentőmellény|víz,hajó,felfúj,narancssárga,fullad
+Snowboard|hó,deszka,lejtő,tél,hegy
+Taxi|sárga,sofőr,fizet,Uber,utas
+Szódavíz|buborék,fröccs,patron,szifon,szikvíz
+Színház|darab,előadás,dráma,függöny,taps
+Kalapács|szög,üt,Thor,szerszám,nyél
+Hipszter|szakáll,kávé,Budapest,divat,bicikli
+Adventi koszorú|gyertya,négy,december,vasárnap,karácsony
+Fa|levél,ág,törzs,erdő,gyökér
+Matrica|ragad,album,autópálya,gyűjt,Panini
+Bab|Bud Spencer,leves,fingik,konzerv,chili
+Parkoló|autó,hely,fizet,óra,megáll
+Panda|Kína,bambusz,fekete,fehér,medve
+Étterem|pincér,étlap,vacsora,asztal,rendel
+India|Gandhi,tehén,curry,Tádzs Mahal,népes
+Megijed|bú,félelem,sikít,szellem,összerezzen
+Sárkány|tűz,hét,fej,királylány,repül
+Tojás|tyúk,sárgája,héj,húsvét,rántotta
+Füst|tűz,kémény,cigi,szürke,jelez
+Zsírkréta|gyerek,rajz,színes,óvoda,viasz
+Levél|fa,zöld,boríték,ősz,hullik
+Sakk|bábu,király,matt,fekete,tábla
+Térd|láb,hajlik,kalács,közép,ízület
+Kés|vág,éles,villa,penge,konyha
+Fésű|haj,fodrász,fog,kefe,választék
+Villamos|sín,sárga,Budapest,4-6-os,csilingel
+Rajzfilm|Disney,gyerek,animáció,Tom és Jerry,mese
+Darus kocsi|emel,építkezés,kampó,magas,nehéz
+Sztrájk|munka,tiltakozik,követel,leáll,BKV
+Guggolás|térd,comb,le,edzés,fenék
+Kerék|gurul,autó,gumi,kerek,négy
+Csárdás|népi,tánc,magyar,Monti,lassú
+Elázik|eső,esernyő,vizes,ruha,bőrig
+Bőrönd|utazás,gurul,csomagol,repülő,kerék
+Gravitáció|Newton,alma,leesik,vonz,Föld
+Medúza|tenger,csíp,átlátszó,kocsonya,strand
+Herceg|fehér ló,királyi,mese,Harry,korona
+Cigánykerék|torna,kéz,forog,gyerek,oldal
+Buborékfújó|szappan,gyerek,lufi,levegő,kipukkad
+Csizmás kandúr|macska,kalap,Shrek,kard,mese
+Hosszú Katinka|úszó,Iron Lady,olimpia,arany,medence
+Monitor|képernyő,számítógép,néz,nagy,tévé
+Tisza|folyó,szőke,virágzik,Szeged,Duna
+Vár|király,középkor,ostrom,fal,Eger
+Robogó|két,kerék,Vespa,kismotor,sisak
+Velence|gondola,csatorna,maszk,olasz,karnevál
+Kártya|francia,lap,ász,pakli,bankautomata
+Rémálom|alszik,éjszaka,ijesztő,felébred,Freddy
+Azahriah|énekes,Puskás Aréna,rap,fiatal,koncert
+Házibuli|zene,ital,szülők,barátok,szomszéd
+Fúró|lyuk,fal,szomszéd,szerszám,zajos
+Lufi|fúj,hélium,születésnap,kidurran,levegő
+Gumicsónak|felfúj,strand,evező,víz,kilyukad
+Lézer|fénysugár,piros,Star Wars,műtét,mutat
+Társasjáték|tábla,bábu,Catan,család,dobókocka
+Sors|végzet,elkerül,jövő,írva,Beethoven
+Váza|virág,víz,törik,csokor,üveg
+Kiságy|baba,rács,alszik,csecsemő,ringat
+Meglepetés|születésnap,váratlan,ajándék,buli,Kinder
+Homokóra|idő,pereg,üveg,megfordít,társasjáték
+Nászút|esküvő,utazás,házasok,pihen,romantikus
+Pattanás|arc,tini,kinyom,bőr,gennyes
+Televízió|néz,csatorna,távirányító,képernyő,film
+Tihany|levendula,félsziget,apátság,visszhang,Balaton
+Párizs|Eiffel,francia,szerelem,Louvre,főváros
+Pál utcai fiúk|Nemecsek,grund,Molnár Ferenc,Boka,einstand
+Óriás|nagy,magas,Dávid,mese,Góliát
+Gundel|palacsinta,étterem,dió,csokoládé,Károly
+Úszik|víz,medence,strand,hal,karcsapás
+Választás|szavaz,párt,urna,négyévente,politikus
+Esküvő|menyasszony,gyűrű,házasság,igen,templom
+Barbie|baba,Ken,szőke,rózsaszín,Mattel
+Egyszarvú|unikornis,ló,mese,szivárvány,fehér
+Jegesmedve|fehér,Északi-sark,hideg,maci,fóka
+Útlevél|határ,utazás,pecsét,külföld,igazolvány
+Szökőkút|víz,Margitsziget,érme,park,spriccel
+Röplabda|háló,strand,ütés,hat,feladás
+Cipzár|húz,nadrág,kabát,beragad,fogak
+Pogácsa|tepertő,sajt,hamuban sült,kerek,sós
+Rakéta|űr,NASA,kilövés,Hold,gyors
+Valóságshow|kamera,tévé,celeb,kiszavaz,bezár
+Ajándékutalvány|bolt,összeg,papír,születésnap,bevált
+Jövő|múlt,holnap,jósnő,jelen,lesz
+Íjászat|nyíl,céltábla,húr,Robin Hood,lő
+Rágógumi|fúj,buborék,menta,száj,ragad
+Kifli|zsemle,pékség,hold,reggeli,vaj
+Tenger|sós,hullám,hajó,nyaralás,part
+Büszkeség|páva,oroszlán,érzés,siker,balítélet
+Bliccel|jegy,ellenőr,busz,metró,bírság
+Kapus|véd,gól,kesztyű,foci,háló
+Iroda|munka,számítógép,főnök,íróasztal,kilenc
+Vízesés|Niagara,zuhog,magas,szikla,folyó
+Hajszárító|meleg,levegő,fodrász,vizes,fúj
+Sivatag|homok,teve,forró,Szahara,oázis
+Hold|éjszaka,Armstrong,tele,ég,farkas
+Éjfél|tizenkettő,Hamupipőke,szilveszter,éjszaka,óra
+Kéményseprő|szerencse,gomb,fekete,tető,korom
+Gőzmozdony|füst,sín,szén,régi,sípol
+Boksz|kesztyű,ring,ököl,üt,Rocky
+Keresztrejtvény|szavak,kockák,újság,függőleges,megfejt
+Hullám|tenger,szörf,víz,haj,part
+Megházasodik|esküvő,feleség,férj,gyűrű,igen
+Újságíró|cikk,interjú,hír,riport,szerkesztőség
+Éhség|eszik,korog,gyomor,étel,szomjas
+Pók|háló,nyolc,láb,rovar,félelem
+Napló|titkos,Anne Frank,jegyek,Bridget Jones,bejegyzés
+Csizma|láb,tél,Mikulás,kandúr,magas
+Homok|strand,sivatag,vár,óra,szem
+Kerékpár|bicikli,teker,pedál,lánc,két
+Sátor|kemping,cövek,alszik,cirkusz,fesztivál
+Kísérlet|labor,kémia,tudós,próba,egér
+Ikrek|kettő,ugyanolyan,testvér,hasonlít,csillagjegy
+Izland|gejzír,vulkán,sziget,sarki fény,hideg
+Vulkán|láva,kitör,hegy,hamu,kráter
+Jégvarázs|Elza,Anna,Olaf,Disney,hercegnő
+Atombomba|Hirosima,robban,Oppenheimer,háború,gombafelhő
+Fáraó|Egyiptom,piramis,múmia,Tutanhamon,király
+Lovag|páncél,kard,ló,középkor,Artúr
+Szög|kalapács,fal,kép,hegyes,üt
+Traffipax|rendőr,mér,sebesség,villan,büntetés
+Bíró|ítélet,kalapács,tárgyalás,talár,síp
+Kávéfőző|reggel,fekete,kotyogós,kapszula,presszó
+Duda|hangos,autó,nyom,jelez,kormány
+Honfoglalás|Árpád,magyarok,896,Kárpát-medence,vándorol
+Zsiráf|nyak,hosszú,magas,folt,Afrika
+Tengeralattjáró|víz alatt,periszkóp,sárga,Beatles,katona
+Alma|Éva,piros,gyümölcs,Newton,kompót
+Veréb|kicsi,madár,szürke,csiripel,ágyú
+Kémény|füst,Mikulás,tető,gólya,seprő
+Hazugság|igaz,Pinokkió,csal,orr,becsap
+Eger|bikavér,vár,Dobó,török,csillagok
+Babakocsi|gyerek,tol,kerék,alszik,anyuka
+Kőműves|ház,tégla,malter,épít,fal
+Szivacs|mosogat,Bob,sárga,tábla,nedv
+Főz|konyha,étel,fazék,szakács,recept
+Vizsla|kutya,vadász,magyar,barna,szimatol
+Brazília|foci,karnevál,Rio,szamba,Amazonas
+Gyémánt|drága,gyűrű,kemény,csillog,karát
+Madártej|vanília,hab,édesség,tojás,galuska
+Kaméleon|szín,változik,nyelv,gyík,alkalmazkodik
+Földgömb|térkép,forog,országok,kerek,iskola
+Bartók Béla|zeneszerző,népdal,Kékszakállú,Kodály,zongora
+Határidő|naptár,késik,lejár,stressz,dátum
+Puding|vanília,por,tej,desszert,krém
+Pendrive|USB,adat,kicsi,tárol,számítógép
+Horoszkóp|csillagjegy,jósol,Bika,újság,születés
+Vatikán|pápa,Róma,kicsi,állam,katolikus
+Attila hun király|Isten ostora,koporsó,hunok,Róma,Buda
+Vízilabda|medence,sapka,magyar,olimpia,Kemény Dénes
+Biliárd|dákó,golyó,asztal,zöld,lyuk
+Kontaktlencse|szem,szemüveg,lát,berak,átlátszó
+Farkas|Piroska,falka,vonyít,telihold,ordas
+Hinta|játszótér,lánc,lök,előre,gyerek
+Híd|folyó,Duna,átmegy,Erzsébet,part
+Bébiszitter|gyerek,vigyáz,szülők,este,óra
+Darts|nyíl,tábla,dob,180,kocsma
+Dió|törő,bejgli,héj,mókus,fa
+Bakancs|túra,katona,láb,erős,hegy
+Orr|szagol,arc,fúj,Pinokkió,lyuk
+Elefánt|ormány,nagy,szürke,Afrika,agyar
+Fű|zöld,nyír,tehén,kert,rét
+Akvárium|hal,víz,üveg,háziállat,dísz
+Gördeszka|kerék,trükk,Tony Hawk,park,lökdös
+Lábujjhegyen jár|halk,balett,óvatos,sarok,cipő
+Szomszéd|mellettem,lakik,fal,zajos,kerítés
+Bocsánatot kér|sajnál,hiba,rossz,elnézés,megbán
+Terhesség|baba,has,kilenc,anya,teszt
+Olimpia|öt karika,láng,négyévente,sport,érem
+Káposzta|fej,savanyú,töltött,kecske,levél
+Allergia|parlagfű,pollen,tüsszög,viszket,mogyoró
+Tour de France|bicikli,sárga trikó,verseny,teker,hegy
+Napelem|tető,áram,zöld,energia,fény
+Sír|könny,szomorú,szem,baba,zsebkendő
+Kalap|fej,cowboy,bűvész,karima,megemel
+Autót vezet|kormány,jogosítvány,kocsi,gáz,út
+Mosogat|tányér,víz,konyha,szivacs,piszkos
+Büntető|tizenegyes,foci,kapus,lő,szabálytalan
+Rántotta|tojás,serpenyő,reggeli,hagyma,sárga
+Himnusz|Kölcsey,ének,ország,feláll,Isten
+Osztályfőnök|tanár,iskola,kirándulás,diákok,ofő
+Nyúl|répa,fül,húsvét,ugrik,ketrec
+Online rendelés|csomag,futár,internet,kosár,eMAG
+Körte|gyümölcs,villany,alma,sárga,fa
+Dinoszaurusz|kihalt,őslény,meteor,Jurassic Park,nagy
+Karóra|idő,csukló,szíj,mutató,Rolex
+Takarít|porszívó,rend,por,tiszta,felmos
+Fényképezőgép|vaku,kattint,Canon,objektív,fotó
+Falunap|sátor,polgármester,főzőverseny,mulatós,vidék
+Fogorvos|fúró,száj,tömés,szék,fáj
+Stopper|idő,másodperc,mér,verseny,gomb
+Pálma|kókusz,tengerpart,trópusi,sziget,datolya
+Sebész|műtét,kés,kórház,szike,vág
+Ketchup|paradicsom,piros,sült krumpli,tubus,Heinz
+Szappanopera|sorozat,brazil,Esmeralda,Barátok közt,végtelen
+Túró Rudi|pöttyös,csokoládé,hűtő,magyar,rúd
+Keresztelő|baba,pap,víz,templom,név
+Világbajnokság|négyévente,foci,ország,kupa,verseny
+Szavaz|választás,iksz,párt,urna,politika
+Szőlő|bor,fürt,szüret,mazsola,szem
+Leltár|bolt,megszámol,áru,készlet,év végi
+Meditál|csend,lótuszülés,nyugalom,csukott,buddhista
+Boxeralsó|férfi,gatya,fehérnemű,Calvin Klein,visel
+Pszichológus|lélek,kanapé,beszélget,Freud,probléma
+Virág|csokor,illat,szirom,rózsa,méh
+Kilincs|ajtó,nyit,kéz,lenyom,fogantyú
+Paróka|haj,kopasz,mű,jelmez,fej
+Tél|hó,hideg,évszak,december,karácsony
+Csavarhúzó|szerszám,kereszt,forgat,szerel,lapos
+Rock|gitár,zene,hangos,metál,Queen
+Szocializmus|Kádár,Trabant,kommunista,úttörő,rendszer
+Pocsolya|eső,ugrik,víz,gumicsizma,sár
+Papagáj|beszél,színes,ismétel,kalóz,madár
+Lúdas Matyi|háromszor,Döbrögi,liba,megver,Fazekas
+Kenguru|Ausztrália,ugrik,erszény,zseb,boksz
+Kánikula|meleg,nyár,hőség,izzad,július
+Futás|cipő,gyors,láb,kocog,maraton
+Mikrohullámú sütő|melegít,popcorn,perc,forog,konyha
+Papírrepülő|hajtogat,dob,lap,szárny,osztály
+Testőr|véd,híresség,izmos,fekete,Kevin Costner
+Kertészkedik|virág,ás,növény,ültet,gaz
+Balkezes|jobb,ír,kéz,ritka,olló
+Bányász|szén,föld alatt,lámpa,csákány,alagút
+Bank|pénz,hitel,számla,rabló,OTP
+Köldök|has,lyuk,piercing,közép,zsinór
+Rózsa|tüske,piros,virág,szerelem,kis herceg
+Piknik|takaró,kosár,fű,park,szendvics
+Jégcsap|eresz,tél,hideg,lóg,olvad
+Pezsgő|szilveszter,koccint,buborék,dugó,durran
+Halászbástya|Budapest,vár,torony,kilátás,Mátyás-templom
+Szél|fúj,erős,vihar,kalap,sárkány
+Hitel|bank,kölcsön,kamat,törleszt,adósság
+Pizsama|alszik,éjszaka,ágy,kényelmes,buli
+Google|kereső,böngésző,rákeres,találat,internet
+Regény|író,hosszú,könyv,olvas,fejezet
+Eladó|bolt,vásárló,segít,pult,áru
+Síelés|hó,Ausztria,lejtő,bot,tél
+Temetés|halott,koporsó,fekete,sírnak,virág
+Les|foci,partjelző,zászló,VAR,bíró
+Freddie Mercury|Queen,bajusz,énekes,Bohemian Rhapsody,rock
+Locsolókanna|virág,víz,kert,öntöz,növény
+Körző|matek,hegyes,iskola,szúr,rajzol
+Kakaós csiga|reggeli,pékség,tekert,iskola,édes
+Bolt|vesz,pénztár,kosár,áru,üzlet
+Unicum|gömb,keserű,Zwack,fekete,gyógynövény
+Kanapé|ül,nappali,tévé,párna,ágy
+Anglia|London,tea,király,eső,futball
+Fenyőfa|karácsony,tű,zöld,díszít,toboz
+Parlament|Budapest,képviselő,ország,törvény,Duna
+Gipsz|törött,kar,fehér,aláírás,csont
+Motorkerékpár|két,bukósisak,Harley,gyors,benzin
+Tegnap|ma,holnap,előző,múlt,Beatles
+Az oroszlánkirály|Szimba,Disney,Mufasa,Hakuna Matata,Afrika
+Imádkozik|templom,Isten,kéz,ámen,térdel
+Star Wars|Darth Vader,Jedi,fénykard,Yoda,űr
+Mennydörgés|villám,vihar,hang,Thor,ég
+Varázspálca|Harry Potter,bot,tündér,bűbáj,suhint
+Töltő|telefon,kábel,konnektor,akkumulátor,áram
+Törölköző|vizes,strand,zuhany,szárít,frottír
+Posztol|Facebook,kép,Instagram,megoszt,lájk
+Hírnév|sztár,népszerű,ismert,paparazzi,celeb
+Posta|levél,bélyeg,csomag,sorszám,csekk
+Állásinterjú|munka,öltöny,kérdés,önéletrajz,cég
+Fürdőszoba|zuhany,kád,csempe,mos,WC
+Matematika|számok,összead,tantárgy,képlet,egyenlet
+Donald Trump|elnök,Amerika,haj,milliárdos,fal
+Ausztrália|kenguru,Sydney,sziget,koala,kontinens
+Aranyhal|kívánság,három,akvárium,halász,memória
+Siker|győz,cél,elér,taps,bukás
+Kibékül|haragszik,vita,bocsánat,ölel,újra
+Énekel|dal,hang,karaoke,zene,zuhany
+Olló|vág,papír,kő,két,szabó
+Zaj|hang,csend,hangos,szomszéd,zavar
+Cipő|láb,talp,fűző,zokni,pár
+Kékestető|legmagasabb,hegy,Mátra,csúcs,1014
+Távirányító|tévé,gomb,elem,csatorna,kanapé
+Tollaslabda|ütő,kert,háló,madár,könnyű
+Parfüm|illat,üveg,fúj,Chanel,drága
+Pulyka|hálaadás,Amerika,madár,hús,mérges
+Debrecen|kolbász,Loki,virágkarnevál,cívis,Alföld
+Öngyújtó|láng,cigaretta,gáz,kicsi,szikra
+Gombóc|szilva,leves,túró,kerek,Artúr
+Boldogság|öröm,mosoly,érzés,jó,vidám
+Iskola|tanár,diák,padok,szeptember,tanul
+Építész|ház,tervez,rajz,mérnök,épület
+Mosolyog|száj,fénykép,boldog,fog,csíz
+Fogyókúrázik|kövér,kiló,diéta,mérleg,eszik
+József Attila|költő,Mama,vonat,vers,Szárszó
+Bilincs|rendőr,csukló,letartóztat,fém,kulcs
+Erdő|fák,gomba,állatok,kirándul,zöld
+Olaszország|csizma,pizza,Róma,tészta,pápa
+Vámpír|vér,Drakula,fog,fokhagyma,éjszaka
+Csikós|ló,puszta,ostor,Hortobágy,karikás
+Elkésik|idő,óra,siet,pontos,iskola
+Karikó Katalin|mRNS,oltás,Nobel-díj,vakcina,tudós
+Tulipán|Hollandia,virág,tavasz,hagyma,hímzés
+Smink|arc,nő,rúzs,alapozó,púder
+Vajas kenyér|reggeli,szelet,margarin,sós,egyszerű
+Eiffel-torony|Párizs,vas,magas,francia,jelkép
+Kürtőskalács|Erdély,parázs,cukor,henger,vásár
+Szőnyeg|padló,porszívó,perzsa,Aladdin,puha
+Krampusz|virgács,Mikulás,piros,rossz,ördög
+Farmer|kék,nadrág,Levi's,szövet,cowboy
+Majális|május,sör,virsli,szabadtér,elseje
+Vattacukor|rózsaszín,búcsú,pálca,felhő,vidámpark
+Felébred|reggel,óra,alszik,szem,ágy
+Kovács Kati|énekes,retró,hang,Add már uram,táncdal
+Petőfi Sándor|költő,Nemzeti dal,1848,Júlia,vers
+Hulk|zöld,mérges,erős,Marvel,óriási
+Tüdő|lélegzik,levegő,cigaretta,mellkas,kettő
+Könyv|olvas,lapok,író,regény,borító
+Kerítés|kert,kolbász,szomszéd,ház,deszka
+Közös képviselő|társasház,lakók,gyűlés,költség,lépcsőház
+Szivárvány|eső,nap,szín,ég,hét
+Villám|dörgés,vihar,fény,csap,elektromos
+Hot dog|virsli,kifli,mustár,amerikai,ketchup
+Szilveszter|pezsgő,éjfél,december,buli,tűzijáték
+Liszt Ferenc|zongora,zeneszerző,reptér,rapszódia,Weimar
+Termálvíz|meleg,fürdő,gyógy,Hévíz,medence
+Műtét|orvos,altat,kórház,sebész,vág
+Gyík|farok,hüllő,zöld,napozik,leszakad
+Tank|háború,lánctalp,ágyú,katona,páncél
+Ül|szék,fotel,fenék,áll,pad
+Vízvezeték-szerelő|cső,csap,csöpög,mosdó,Mario
+Fog|száj,rág,fehér,tündér,mos
+Fül|hall,fej,bevaló,nyúl,zsír
+Egyiptom|piramis,fáraó,Nílus,Kleopátra,sivatag
+Strand|napozik,víz,fürdőruha,törölköző,nyár
+Radír|ceruza,töröl,gumi,hiba,iskola
+Fütyül|száj,hang,levegő,madár,dallam
+Lánchíd|oroszlán,Duna,Széchenyi,Budapest,Clark Ádám
+Falmászás|kötél,hegy,magas,szikla,kapaszkodik
+Póker|kártya,blöff,zseton,Las Vegas,arc
+Piroska és a farkas|nagymama,erdő,kosár,vadász,mese
+Zsebkendő|orr,papír,fúj,nátha,könny
+Ránc|öreg,bőr,arc,krém,botox
+Búvárkodás|oxigén,víz alatt,palack,tenger,maszk
+Fogkrém|tubus,kefe,menta,kinyom,száj
+Hány|gyomor,rosszul,vécé,részeg,száj
+3D nyomtató|műanyag,tárgy,réteg,készít,tervez
+Titok|elmond,suttog,senki,megőriz,lakat
+Szemétdomb|kakas,kupac,hulladék,büdös,kidob
+Gyertya|láng,viasz,torta,kanóc,meggyújt
+Füzet|ír,iskola,vonalas,kockás,lap
+Benzinkút|tankol,gázolaj,autó,MOL,kávé
+Franciaország|Párizs,Eiffel,bagett,croissant,béka
+Krémes|cukrászda,vanília,sárga,sütemény,Ruszwurm
+Tábla|kréta,ír,iskola,fekete,szivacs
+Felmond|munka,főnök,állás,kilép,otthagy
+Sonka|húsvét,disznó,tojás,füstölt,szelet
+Kopog|ajtó,ököl,bejön,hang,kéz
+Komp|Balaton,autó,Tihany,átvisz,víz
+Reklám|tévé,vásárol,termék,szünet,plakát
+Vers|költő,rím,szaval,Petőfi,strófa
+Bumeráng|visszajön,dob,Ausztrália,fa,hajlított
+Viking|sisak,Skandinávia,hajó,szarv,Thor
+Fogat mos|kefe,krém,este,száj,tiszta
+Szemetes|kuka,kidob,zsák,szelektív,büdös
+Balszerencse|fekete macska,tizenhárom,péntek,tükör,pech
+Kincs|arany,kalóz,láda,elásott,drága
+Kapitány|hajó,Jack Sparrow,parancsnok,csapat,tenger
+Reszelő|sajt,köröm,lyukas,konyha,répa
+Megfázás|orr,beteg,köhög,tél,influenza
+Emeletes ágy|létra,testvér,felső,alszik,kollégium
+Húsleves|vasárnap,cérnametélt,répa,csirke,tányér
+Kompót|meggy,befőtt,menza,édes,szirup
+Hattyú|fehér,madár,tó,nyak,balett
+Honvágy|haza,külföld,hiányzik,család,messze
+Bátorság|hős,félelem,mer,oroszlán,vakmerő
+Pinokkió|orr,hazudik,fa,báb,Dzsepettó
+Ács|tető,fa,gerenda,épít,szög
+Korona|király,fej,arany,fog,vírus
+Jancsi és Juliska|mézeskalács,boszorkány,erdő,morzsa,testvér
+Tapsol|tenyér,színház,előadás,hang,összeüt
+Játszótér|hinta,csúszda,gyerek,homok,mászóka
+Trabant|NDK,műanyag,régi,papír,kétütemű
+Kesztyű|kéz,ujj,tél,boksz,pár
+Kollégium|diák,szoba,egyetem,emeletes,lakik
+Traktor|föld,szánt,gazda,kerék,nagy
+Puli|kutya,magyar,raszta,fekete,juh
+Tereget|vizes,ruha,csipesz,szárad,kötél
+Delfin|okos,tenger,ugrik,emlős,Flipper
+Szelfi|telefon,bot,kép,magad,mosolyog
+Horgol|fonal,tű,nagymama,terítő,sapka
+Karma|visszakap,buddhizmus,rossz,jó,sors
+Hógolyó|dob,tél,fehér,csata,gyúr
+Evezés|csónak,víz,lapát,kajak,hajó
+Gesztenye|püré,sült,ősz,barna,fa
+Lángos|sajt,tejföl,strand,fokhagyma,olaj
+Biciklizik|teker,két,kerék,pedál,sisak
+Anyós|feleség,férj,vicc,anya,házasság
+Kenyér|pék,szelet,liszt,vekni,vaj
+Szekrény|ruha,ajtó,fogas,bútor,polc
+Fizetés|hónap,munka,pénz,bér,számla
+Vonalzó|egyenes,mér,centi,iskola,rajz
+Jurassic Park|dinoszaurusz,sziget,film,Spielberg,T-Rex
+Elsősegély|baleset,mentő,doboz,kötszer,újraélesztés
+Gulyásleves|marha,bogrács,magyar,krumpli,paprika
+Tanul|iskola,könyv,vizsga,diák,jegy
+Legénybúcsú|vőlegény,buli,esküvő,barátok,sztriptíz
+Sampon|haj,mos,hab,korpa,zuhany
+Rejtett kamera|átver,kandi,vicces,felvétel,nem tudja
+Oroszlán|sörény,király,szavanna,ordít,állat
+Csecsemő|baba,sír,pelenka,újszülött,cumi
+Hotel|szoba,recepció,nyaral,csillag,szálloda
+Kacsint|egy szem,flört,csuk,pislog,jel
+Gyufa|doboz,láng,fej,skatulya,szál
+Napraforgó|sárga,szotyi,olaj,virág,Van Gogh
+Budapest|főváros,Duna,magyar,Parlament,kerület
+Helikopter|propeller,levegő,forog,mentő,leszáll
+Banán|majom,sárga,hámoz,héj,gyümölcs
+Virsli|szilveszter,mustár,Bécs,főz,hosszú
+Cunami|hullám,óceán,óriási,földrengés,part
+Libegő|hegy,ül,János-hegy,kötél,síel
+Csontváz|bordák,koponya,Halloween,biológia,test
+Fröccs|bor,szóda,nyár,nagy,házmester
+Felmosó|vödör,padló,víz,takarít,rongy
+Hangya|boly,kicsi,szorgos,munka,tücsök
+Hiba|rossz,elront,javít,tanul,téved
+Alibi|bűntény,rendőr,máshol,bizonyít,nyomozó
+Autószerelő|kocsi,műhely,motor,olajos,javít
+Memória|emlékszik,felejt,kártya,agy,számítógép
+Telefonál|hív,mobil,beszél,szám,halló
+Pletyka|szomszéd,beszél,híresztel,néni,bulvár
+Tányér|eszik,kerek,étel,törik,UFO
+Fóka|bajusz,úszik,jég,labda,cirkusz
+Dolgozat|iskola,jegy,ír,tanár,puska
+Retró|régi,divat,nyolcvanas,Trabant,múlt
+Berúg|alkohol,részeg,buli,pálinka,másnapos
+Szeplő|arc,vörös,pötty,nap,Pippi
+Körhinta|forog,búcsú,ló,lánc,vidámpark
+Ausztria|Bécs,síel,sógor,Mozart,szomszéd
+Nap|meleg,fény,sárga,ég,csillag
+Pislog|szem,csuk,gyors,néz,szempilla
+Feng shui|kínai,lakás,energia,rendez,bútor
+Haj|fej,fésű,szőke,fodrász,hosszú
+Tejföl|savanyú,fehér,doboz,lángos,krém
+Trafik|cigaretta,nemzeti,dohány,18,bolt
+Puskás Ferenc|foci,Öcsi,Real Madrid,stadion,aranycsapat
+Napfelkelte|reggel,hajnal,kelet,korán,horizont
+Internet|wifi,világháló,online,böngésző,Google
+Pisztoly|lő,golyó,fegyver,rendőr,ravasz
+Forint|magyar,euró,pénz,fizet,HUF
+Méh|méz,kaptár,csíp,virág,csíkos
+Szelektív hulladékgyűjtés|műanyag,papír,kuka,sárga,szemét
+Katona|sereg,fegyver,háború,egyenruha,menetel
+Róma|Colosseum,olasz,főváros,pápa,gladiátor
+Hóvirág|február,fehér,tavasz,első,nőnap
+Fánk|farsang,lekvár,lyuk,olaj,porcukor
+Romkocsma|Budapest,buli,Szimpla,hetedik,sör
+Hal|úszik,horgász,víz,kopoltyú,pikkely
+Tejbegríz|kakaó,gyerek,menza,fehér,búzadara
+Mentőautó|sziréna,kórház,beteg,villog,104
+Félelem|ijesztő,fóbia,érzés,horror,retteg
+Karácsony|fenyőfa,ajándék,december,Jézuska,bejgli
+Gyár|munkás,futószalag,termel,kémény,gép
+Evolúció|Darwin,majom,fejlődés,ember,fajok
+Nyomozó|bűntény,Sherlock,gyilkos,nagyító,Columbo
+Injekció|tű,szúr,orvos,oltás,fecskendő
+Zsíros kenyér|lila hagyma,disznó,szelet,kocsma,só
+Búza|liszt,kenyér,arat,mező,arany
+Újévi fogadalom|január,megígér,fogyás,szilveszter,betart
+Lakat|zár,kulcs,bicikli,szerelmesek,híd
+Álom|alszik,éjszaka,rémes,ágy,ébred
+Házi feladat|iskola,füzet,otthon,délután,tanár
+Iszap|sár,Hévíz,víz,sűrű,gyógy
+Busz|megálló,tömegközlekedés,sofőr,kék,jegy
+Keres|talál,eltűnt,kulcs,Google,elveszett
+Hullámvasút|vidámpark,gyors,sikít,hurok,ijesztő
+Lámpa|fény,villany,kapcsoló,izzó,sötét
+Mátra|hegy,Kékes,Gyöngyös,kirándul,erdő
+Légzsák|autó,baleset,felfúj,ütközés,véd
+Rúzs|száj,piros,nő,smink,csók
+Tetoválás|tű,bőr,minta,festék,örök
+Szobor|művész,kő,mozdulatlan,farag,Dávid
+Fejfájás|gyógyszer,migrén,másnapos,halánték,Algopyrin
+Folyó|Duna,víz,part,híd,torkolat
+Kíváncsiság|kérdez,macska,megöl,tud,érdekel
+Marilyn Monroe|szőke,szoknya,színésznő,Kennedy,anyajegy
+Bohóc|cirkusz,piros,orr,nevet,Ronald
+Golf|lyuk,ütő,fű,labda,gazdag
+Májkrém|konzerv,kenyér,ken,szendvics,doboz
+Toll|ír,tinta,madár,kék,golyós
+Szabadulószoba|kulcs,rejtvény,óra,kijut,csapat
+Turmixgép|gyümölcs,smoothie,ital,kever,penge
+Lop|tolvaj,elvesz,bolt,bűn,zseb
+WC-papír|guriga,fenék,vécé,tekercs,réteg
+Északi-sark|jegesmedve,Mikulás,hideg,iránytű,jég
+Lasagne|Garfield,olasz,réteg,tészta,sajt
+Bölcsességfog|száj,kihúz,hátul,négy,fáj
+Erdély|Románia,székely,Kolozsvár,hegy,Trianon
+Mogyoró|Nutella,mókus,allergia,héj,csoki
+Aranycsapat|Puskás,foci,6:3,Wembley,Hidegkuti
+Béke|háború,galamb,hippi,fehér,nyugalom
+Muskátli|erkély,virág,piros,ablak,balkonláda
+Álmosság|ásít,fáradt,alszik,kávé,este
+Locsolkodás|húsvét,vers,kölni,lányok,hétfő
+Lada|orosz,régi,szocializmus,szögletes,kocsi
+Uszoda|medence,klór,víz,sapka,hossz
+Vörös szőnyeg|sztár,Oscar,díj,fotós,Hollywood
+Rétes|almás,meggyes,vékony,tészta,nyújt
+Batman|denevér,Joker,fekete,köpeny,Robin
+Lakókocsi|kemping,vontat,nyaral,alszik,autó
+Csiga|ház,lassú,nyálka,eső,csáp
+Kapcsoló|villany,lámpa,felkattint,fal,fény
+Szív|dobog,szerelem,vér,mell,piros
+Cumi|baba,száj,sírás,szop,üveg
+Pókember|háló,piros,mászik,Marvel,Peter Parker
+Maszk|arc,Covid,véd,farsang,Zorro
+Balett|spicc,tánc,Hattyúk tava,tütü,lábujjhegy
+Borsó|zöld,kicsi,főzelék,királykisasszony,hüvely
+Röntgen|csont,kép,fekete,sugár,orvos
+Gomb|ing,varr,lyuk,nyom,lift
+Rubik-kocka|színek,forgat,magyar,hat,kirak
+Világítótorony|tenger,fény,hajó,part,magas
+Lift|emelet,gomb,fel,beragad,lépcső
+Denevér|szárny,éjszaka,barlang,fejjel lefelé,vámpír
+Harry Potter|varázsló,Roxfort,szemüveg,villám,Rowling
+Mickey egér|Disney,fül,Minnie,Plútó,piros nadrág
+Tűzijáték|augusztus,durran,ég,szilveszter,színes
+Térfigyelő kamera|felvétel,utca,biztonsági,rendőr,lát
+Rakott krumpli|tojás,kolbász,tejföl,réteg,tepsi
+Bevásárlóközpont|pláza,üzletek,mozgólépcső,Aréna,parkoló
+Szakáll|férfi,arc,borotva,szőr,Mikulás
+Kvíz|kérdés,válasz,csapat,kocsma,műveltség
+Hó|fehér,tél,hideg,pehely,szánkó
+Keringő|tánc,bécsi,három,szalagavató,Strauss
+Bikavér|Eger,bor,vörös,Szekszárd,szőlő
+Kóla|Coca,Pepsi,barna,buborék,üdítő
+Homokozó|játszótér,vödör,lapát,vár,gyerek
+Vicc|nevet,Móricka,poén,mesél,humor
+Szarvas|agancs,erdő,őz,Rudolf,vadász
+Diploma|egyetem,végzett,papír,államvizsga,kalap
+Kulcs|zár,ajtó,kinyit,elveszít,lyuk
+Érettségi|vizsga,gimnázium,május,tizennyolc,ballagás
+Hashtag|kettőskereszt,Instagram,címke,jel,Twitter
+Szalámi|Pick,szelet,Szeged,szendvics,füstölt
+Fogócska|fut,elkap,játék,gyerek,kerget
+Kolbász|disznóvágás,paprika,Csaba,füstölt,töltés
+Liba|Márton,gágog,toll,máj,tömés
+Vér|piros,vámpír,seb,folyik,csoport
+Emberrablás|váltságdíj,elvisz,bűnöző,túsz,követel
+Széchenyi István|legnagyobb magyar,Lánchíd,akadémia,gróf,ötezres
+Borotva|szakáll,penge,hab,arc,éles
+Nadrág|láb,farmer,öv,visel,hosszú
+Költözik|lakás,doboz,új,teherautó,pakol
+Albérlet|lakás,bérlő,havi,tulajdonos,kaució
+Ablak|üveg,kinéz,nyit,szellőztet,Windows
+Foci|labda,kapu,gól,tizenegy,láb
+Markoló|ás,építkezés,sárga,kanál,munkagép
+Agy|gondolkodik,fej,okos,koponya,idegsejt
+Birkózás|szőnyeg,dzsúdó,földre,fog,szumó
+Maraton|42 kilométer,fut,hosszú,görög,táv
+Színész|film,szerep,előadás,Oscar,játszik
+Öv|nadrág,csat,derék,bőr,karate
+Cirkusz|bohóc,sátor,oroszlán,akrobata,porond
+Ajándék|csomagol,karácsony,masni,ad,születésnap
+Ceruza|ír,hegyez,radír,grafit,rajz
+Szent István|első,király,korona,augusztus 20,Vajk
+Törökország|kebab,Isztambul,szultán,bazár,Antalya
+Kleopátra|Egyiptom,királynő,Caesar,kígyó,szamártej
+Terminátor|Schwarzenegger,robot,visszatérek,jövő,film
+Cipész|javít,talp,sarok,varga,csizma
+Titkárnő|főnök,telefon,iroda,kávé,irat
+Lábtörlő|cipő,ajtó,bejárat,sár,küszöb
+Szauna|izzad,meleg,finn,fa,gőz
+Pénztárca|bankkártya,zseb,apró,lop,bankó
+Testvér|báty,húg,szülők,közös,család
+Superman|köpeny,Clark Kent,repül,kriptonit,S betű
+Könyök|kar,hajlik,középső,ízület,asztal
+Robot|gép,porszívó,R2-D2,fém,mesterséges
+Eper|piros,gyümölcs,tejszínhab,szamóca,lekvár
+Opera|énekel,Carmen,Verdi,színház,magas hang
+Mikrofon|énekes,beszél,karaoke,hang,színpad
+Óvónő|gyerek,csoport,mese,jel,kicsi
+Karaoke|énekel,mikrofon,szöveg,bár,képernyő
+Végrendelet|halál,örököl,ügyvéd,vagyon,papír
+Postaláda|levél,kulcs,lépcsőház,bedob,számla
+Unokatestvér|nagynéni,rokon,család,nagybácsi,szülő
+Edző|sport,csapat,síp,kondi,taktika
+Hamburger|McDonald's,húspogácsa,zsemle,sültkrumpli,gyorsétterem
+Disznóvágás|kolbász,hajnal,hurka,pálinka,tél
+Farsang|jelmez,fánk,bál,február,busó
+Hímes tojás|húsvét,festék,minta,locsol,nyúl
+Las Vegas|kaszinó,Nevada,sivatag,esküvő,szerencsejáték
+Shrek|zöld,ogre,szamár,Fiona,mocsár
+Hortobágy|puszta,kilenclyukú,csikós,Alföld,gulya
+Iglu|jég,eszkimó,hó,kerek,ház
+Szabadság-szobor|New York,fáklya,korona,zöld,ajándék
+Széf|kód,pénz,bank,páncél,zár
+Szorzótábla|hétszer nyolc,iskola,számok,alsós,megtanul
+Rendőr|bűnöző,bírság,egyenruha,bilincs,autó
+Festmény|ecset,múzeum,fal,vászon,művész
+Politikus|parlament,szavaz,ígér,párt,választás
+Fagylalt|gombóc,tölcsér,nyár,hideg,vanília
+Csúzli|gumi,kő,lő,Bart Simpson,ág
+Elcsúszik|banánhéj,jég,elesik,víz,láb
+Elvis Presley|rock and roll,király,csípő,énekes,frizura
+Menyasszonytánc|esküvő,pénz,eladó,éjfél,piros
+Lajhár|lassú,fa,lusta,lóg,Jégkorszak
+Porszívózik|szőnyeg,kosz,zajos,takarít,gép
+Telefonfülke|Superman,utca,érme,régi,London
+Villanyszerelő|áram,vezeték,konnektor,ráz,kábel
+Vonalkód|csíkok,bolt,pénztáros,leolvas,termék
+Kikötő|hajó,tenger,móló,horgony,part
+Nyomtató|papír,tinta,patron,másol,lap
+Puska|csal,dolgozat,lő,vadász,fegyver
+Lámpa szelleme|Aladdin,három kívánság,dzsinn,kék,dörzsöl
+Varr|tű,cérna,gomb,gép,szabó
+Só|bors,tenger,fehér,fűszer,konyha
+Járóka|baba,rács,totyogó,játék,bezár
+Barátság|haver,ketten,bizalom,karkötő,legjobb
+Menyasszony|esküvő,fehér,ruha,fátyol,csokor
+Avokádó|zöld,mag,guacamole,krém,pirítós
+Esőkabát|vizes,sárga,kapucni,véd,vihar
+Utánoz|majom,papagáj,parodista,másol,ugyanaz
+Zokni|láb,cipő,pár,lyukas,büdös
+Vásárol|bolt,pénz,kosár,fizet,pláza
+Barack|pálinka,sárga,gyümölcs,szőrös,mag
+Kerekesszék|ül,rokkant,gurul,tol,rámpa
+Tokaj|aszú,bor,szőlő,hegy,édes
+Kerti törpe|piros,sapka,szobor,udvar,Hófehérke
+Izom|erős,edz,kar,bicepsz,láz
+Vacsorázik|este,eszik,étterem,ebéd,utolsó
+Kör|kerek,sugár,forma,pi,átmérő
+Egerszegi Krisztina|úszó,hátúszás,Egérke,olimpia,arany
+Kémia|periódusos,kísérlet,vegyszer,labor,elem
+Sellő|Ariel,tenger,uszony,félig,ének
+Mandula|torok,marcipán,kivesz,mag,fagyi
+Rák|olló,hátrafelé,páncél,vörös,csillagjegy
+Tengerimalac|rágcsáló,ketrec,háziállat,kísérlet,sípol
+Felhő|ég,fehér,eső,bárány,adattárolás
+Dominó|eldől,pötty,sor,játék,lök
+Erdész|fa,vad,zöld,ültet,természet
+Szendvics|kenyér,sonka,vaj,tízórai,sajt
+Macska|nyávog,egér,dorombol,karom,alom
+Kiabál|hangos,torok,mérges,ordít,suttog
+Borravaló|pincér,tíz százalék,étterem,plusz,taxis
+Arnold Schwarzenegger|Terminátor,osztrák,izom,kormányzó,testépítő
+Dohányzik|cigaretta,füst,tüdő,leszokik,nikotin
+Bíróság|tárgyalás,ügyvéd,ítélet,per,tanú
+Garázs|autó,kocsi,ház,szerszám,parkol
+Jósnő|jövő,kristálygömb,kártya,tenyér,megmond
+Tankol|benzin,kút,autó,liter,dízel
+Pásztor|birka,nyáj,bot,kutya,juhász
+Vérfarkas|telihold,átváltozik,vonyít,szőrös,ezüst
+Rovásírás|székely,ősi,betűk,magyar,balról
+Lecsó|paprika,paradicsom,hagyma,kolbász,nyár
+Nőnap|március,virág,nyolcadika,hölgyek,hóvirág
+Kirakós|darabok,puzzle,kép,összerak,ezer
+Teve|púp,sivatag,víz,homok,karaván
+Történelem|múlt,háború,tantárgy,évszám,király
+Spanyolország|Barcelona,Madrid,bika,flamenco,tapas
+SMS|üzenet,telefon,rövid,160,küld
+Csipkerózsika|alszik,száz év,orsó,csók,herceg
+Harmonika|hangszer,gombok,húz,száj,levegő
+Repül|madár,szárny,ég,gép,magas
+Kolléga|munka,iroda,együtt,társ,cég
+Portás|bejárat,épület,őr,fülke,éjszaka
+Bölcsőde|baba,óvoda,pelenka,kicsi,gondozó
+Japán|szusi,Tokió,szamuráj,manga,szigetek
+Lionel Messi|foci,argentin,Barcelona,aranylabda,Ronaldo
+Telefon|hív,mobil,kagyló,csörög,beszél
+Túrós csusza|tészta,szalonna,tejföl,pörc,kocka
+Mikulás|piros,szakáll,rénszarvas,december,csizma
+Margitsziget|Duna,Budapest,futókör,szökőkút,park
+Semmelweis Ignác|orvos,kézmosás,anyák megmentője,egyetem,klór
+Iránytű|észak,dél,mágnes,túra,eltéved
+Pantomim|néma,arc,mozdulat,fehér,láthatatlan
+Konnektor|áram,dugó,fal,töltő,ráz
+Nyár|meleg,évszak,szünet,július,strand
+Lakbér|havi,lakás,albérlet,fizet,tulajdonos
+Cérna|tű,varr,vékony,gomb,orsó
+Ősz|levél,szeptember,évszak,hullik,haj
+Európa|kontinens,unió,földrész,öreg,országok
+Kossuth Lajos|1848,szakáll,kormányzó,üzenet,Debrecen
+Rendszám|autó,betűk,tábla,számok,egyedi
+Sas|madár,szárny,ragadozó,köröz,hegy
+Zámbó Jimmy|énekes,király,Csepel,pisztoly,Még nem veszíthetek
+Csigalépcső|kanyarog,torony,korlát,felmegy,szűk
+Arany János|költő,Toldi,ballada,Nagyszalonta,vers
+Globális felmelegedés|klíma,jég,Greta,olvad,Föld
+Száj|beszél,ajak,fog,eszik,csók
+Kastély|gróf,palota,Gödöllő,nagy,szobák
+GPS|útvonal,műhold,eltéved,autó,navigál
+Horvátország|tenger,nyaralás,Adria,kockás,autópálya
+Medve|barna,barlang,téli álom,méz,mackó
+Csodaszarvas|Hunor,Magor,monda,vadász,agancs
+Kutya|ugat,póráz,gazda,csont,házőrző
+Vízforraló|tea,gőz,konyha,kanna,meleg
+Fakanál|kever,főz,konyha,anya,elver
+Programozó|kód,számítógép,Java,hiba,informatikus
+Bagoly|éjszaka,huhog,bölcs,madár,Harry Potter
+Albert Einstein|relativitás,fizikus,haj,tudós,E=mc²
+Örökség|meghal,végrendelet,rokon,vagyon,nagyszülő
+Szélmalom|Hollandia,Don Quijote,liszt,lapát,forog
+Amerika|Kolumbusz,USA,New York,dollár,elnök
+Szemüveg|lát,lencse,keret,olvas,optikus
+Áfonya|kék,muffin,erdő,gyümölcs,bogyó
+Kínai büfé|szezámmag,csirke,tészta,rizs,olcsó
+Igazság|hazudik,bíró,őszinte,valóság,Justitia
+Csókolózik|száj,szerelmes,nyelv,ajak,puszi
+Csikóhal|tenger,ló,hím,kicsi,farok
+Számítógép|billentyűzet,egér,monitor,internet,gépel
+János vitéz|Petőfi,Iluska,juhász,Kukorica,vers
+Majonéz|fehér,tojás,tubus,szendvics,franciasaláta
+Halász|háló,csónak,tenger,ponty,fog
+Mount Everest|legmagasabb,hegy,Himalája,mászik,nyolcezer
+Vitorlázás|Balaton,szél,hajó,Kékszalag,tenger
+Tornádó|forgó,szél,Amerika,tölcsér,pusztít
+Szerelem|szív,érzés,pár,csók,romantika
+Sziget Fesztivál|Óbuda,augusztus,koncert,zene,sátor
+Köhögés|torok,beteg,szirup,megfázás,száraz
+Megbotlik|láb,elesik,kő,küszöb,lépcső
+Bögre|kávé,tea,fül,ital,kakaó
+Sajt|egér,tej,lyukas,trappista,ementáli
+Turista|fényképez,hátizsák,utazás,külföldi,térkép
+Teknős|páncél,lassú,hüllő,öreg,Tini Nindzsa
+Tanya|vidék,ház,kakas,alföld,gazdaság
+Koós János|énekes,kislány,retró,humor,Dékány Sarolta
+Hajó|tenger,víz,kapitány,Titanic,vitorla
+Ragtapasz|seb,vér,ujj,leszed,véd
+Tüsszentés|orr,egészségedre,zsebkendő,allergia,hapci
+Fotel|ül,kényelmes,kanapé,tévé,karfa
+Biológia|élőlény,tantárgy,sejt,növény,állat
+Végtelen|vége,nyolcas,számok,örök,univerzum
+Szandál|nyár,láb,zokni,pánt,görög
+Alszik|ágy,éjszaka,álom,szem,párna
+Gyros|török,pita,hús,csípős,forog
+Panaszkodik|rossz,baj,elégedetlen,mindig,siránkozik
+Unalom|ásít,semmi,csinál,érdektelen,óra
+Forradalom|1956,1848,március,felkelés,Petőfi
+Hüvelykujj|kéz,Matyi,lájk,öt,szop
+Aszály|száraz,eső,növény,forróság,mezőgazdaság
+Csípős|erős,paprika,chili,íz,ég
+Fázik|hideg,kabát,tél,remeg,takaró
+Influenszer|Instagram,követő,reklám,videó,TikTok
+Bluetooth|kék,vezeték nélküli,párosít,fülhallgató,telefon
+CD|lemez,zene,kerek,lyuk,lejátszó
+Létra|mászik,fok,magas,festő,tűzoltó
+Idő|óra,múlik,perc,pénz,siet
+Troli|vezeték,Budapest,áram,piros,busz
+Oscar-díj|film,szobor,arany,színész,Hollywood
+Szeged|Tisza,halászlé,paprika,dóm,napfény
+Apáca|kolostor,Isten,fekete,fehér,zárda
+Tenisz|ütő,labda,Federer,háló,Wimbledon
+Hősök tere|Budapest,szobor,hét vezér,Városliget,oszlop
+Birka|gyapjú,béget,bárány,nyáj,pásztor
+Nutella|mogyoró,csokoládé,ken,üveg,palacsinta
+Pince|bor,ház,lent,sötét,lépcső
+Egyetem|diploma,hallgató,vizsga,tanul,professzor
+Lakodalom|esküvő,menyecsketánc,vacsora,rokonok,tánc
+Ölelkezik|kar,szeret,szorít,átkarol,maci
+Harap|fog,kutya,alma,vámpír,száj
+Wikipédia|lexikon,internet,szócikk,szabad,tudás
+Rabszolga|dolgozik,lánc,ókor,szabadság,úr
+Ragasztó|papír,tapad,cseppfolyós,stift,pillanat
+Hullócsillag|kíván,éjszaka,augusztus,ég,meteor
+Bálna|nagy,óceán,emlős,Moby Dick,vízsugár
+Málna|piros,bokor,szörp,gyümölcs,maci
+Idegenvezető|turista,csoport,nézelődik,város,esernyő
+Kincsesláda|kalóz,arany,térkép,elás,sziget
+Fürdőkád|víz,hab,kacsa,meleg,ül
+Rajzol|ceruza,papír,kép,művész,színes
+Vízibicikli|Balaton,csúszda,pedál,strand,tó
+Metró|föld alatt,mozgólépcső,Budapest,vonal,szerelvény
+Krokodil|fogak,Nílus,hüllő,zöld,könny
+Melltartó|nő,pánt,kosár,kapocs,fehérnemű
+Szúnyogháló|ablak,rovar,nyár,véd,lyukas
+Szamár|csacsi,makacs,Shrek,fül,iá
+Fésülködik|haj,tükör,kefe,gubanc,reggel
+Ing|gomb,gallér,nyakkendő,vasal,elegáns
+Tábortűz|gitár,szalonna,nyár,láng,ének
+Takaró|ágy,meleg,paplan,betakar,pokróc
+Pitypang|fúj,sárga,ejtőernyő,fehér,gyermekláncfű
+Mák|tészta,bejgli,fekete,piros,drog
+Kempingezik|sátor,hálózsák,természet,lakókocsi,nyár
+Kaktusz|szúr,sivatag,tüske,Mexikó,víz
+Pécs|Zsolnay,Mecsek,dzsámi,egyetem,Baranya
+Pohár|iszik,víz,üveg,törik,koccint
+Számol|egy,kettő,matek,ujj,birka
+Bungee jumping|ugrik,kötél,híd,magas,fejjel lefelé
+Mikroszkóp|nagyít,kicsi,labor,baktérium,lencse
+Hollywood|film,sztár,Los Angeles,felirat,színész
+Felülés|has,izom,kocka,edzés,fekszik
+Olvas|könyv,betű,szem,oldal,könyvtár
+Múlt|jelen,régen,történelem,tegnap,volt
+Szüret|szőlő,ősz,bor,szed,puttony
+Matyóhímzés|Mezőkövesd,virág,népviselet,varr,minta
+Falióra|idő,mutató,ketyeg,lóg,szám
+Patkány|csatorna,egér,nagy,farok,pestis
+Boszorkány|seprű,üst,csúnya,varázslat,fekete macska
+Irigység|sárga,más,kíván,bűn,féltékeny
+Szappan|kéz,mos,hab,csúszik,fürdő
+James Bond|007,ügynök,kém,martini,angol
+Körforgalom|autó,kereszteződés,elsőbbség,kijárat,út
+Monopoly|pénz,utca,társas,ház,börtön
+Mustár|sárga,virsli,csípős,dijoni,tubus
+Jégkorong|hoki,ütő,kapu,Kanada,korcsolya
+Bírság|rendőr,büntetés,fizet,csekk,parkol
+Kocka|dob,hat,négyzet,Rubik,cukor
+Nyugdíj|öreg,65,munka,havi,nagyszülő
+Térkép|útvonal,ország,eligazodik,papír,Google
+Ébresztőóra|reggel,csörög,felkel,szundi,ágy
+Óceán|Atlanti,víz,mély,hajó,Csendes
+Integet|kéz,szia,búcsú,elmegy,köszön
+Zebra|csíkos,ló,fekete,fehér,gyalogos
+Béka|kuruttyol,zöld,ugrik,tó,herceg
+Kígyó|mérges,sziszeg,csúszik,mar,hüllő
+Park|fák,pad,séta,zöld,kutya
+Túrázás|hegy,erdő,séta,bakancs,kék
+Időjárás-jelentés|eső,hőmérséklet,tévé,holnap,felhő
+Torta|születésnap,gyertya,szelet,krém,esküvő
+Tűzoltó|láng,víz,létra,sziréna,piros
+Dzsungel|Tarzan,Maugli,fák,majom,trópusi
+Konyha|főz,tűzhely,hűtő,ház,szakács
+Lego|építőkocka,dán,műanyag,rálép,talp
+Seprű|boszorkány,lapát,takarít,nyél,por
+Rubik Ernő|kocka,feltaláló,színes,játék,hat
+Párhuzam|egyenes,találkozik,vonal,végtelen,mellett
+Lefekszik|ágy,este,fogmosás,pizsama,jó éjt
+Udvariasság|köszön,ajtó,kedves,illem,kérem
+Fotós|kép,gép,esküvő,modell,vaku
+Tolat|hátra,autó,tükör,parkol,pittyeg
+Szellem|fehér,lepedő,kísért,ijesztő,Casper
+Hagyma|sír,vágni,lila,héj,szag
+Horgász|bot,csali,hal,türelem,tó
+Ír|toll,betű,levél,ceruza,füzet
+Popcorn|kukorica,mozi,pattog,sós,vödör
+Polc|könyv,fal,deszka,szekrény,rak
+Furulya|fúj,lyuk,iskola,hangszer,fa
+Hidegfront|időjárás,fejfájás,lehűlés,meteorológus,szél
+Spam|levél,kéretlen,e-mail,reklám,mappa
+Cápa|uszony,fogak,tenger,támad,film
+Nagyító|Sherlock,lencse,kicsi,üveg,hangya
+Pálinkafőzés|gyümölcs,cefre,házi,szesz,üst
+Kurzor|egér,nyíl,képernyő,kattint,villog
+Ősember|barlang,tűz,bunkó,kőkorszak,mamut
+Sétál|láb,kutya,lassan,park,megy
+Pörkölt|nokedli,szaft,hús,hagyma,paprika
+Gondolkodik|agy,fej,ötlet,töpreng,csend
+Traubisoda|szőlő,üdítő,magyar,üveg,buborék
+Edzőterem|izom,súlyzó,futópad,bérlet,konditerem
+Ropi|sós,vékony,pálcika,rágcsa,buli
+Mozgólépcső|metró,pláza,fel,áll,gurul
+Hétvége|szombat,vasárnap,pihen,péntek,buli
+Napfogyatkozás|Hold,szemüveg,sötét,1999,eltakar
+Alkalmazás|telefon,letölt,program,app,ikon
+Csengő|ajtó,nyomni,vendég,hang,iskola
+Mézeskalács|karácsony,szív,Debrecen,süt,ház
+Pénz|forint,bank,fizet,gazdag,tárca
+Pék|kenyér,hajnal,kifli,liszt,kemence`.trim().split('\n').map(l=>{const p=l.split('|');return{w:p[0],t:p[1].split(',')}});
+const DECKS=6,SIZE=CARDS.length/DECKS;
+const BYW=new Map(CARDS.map(c=>[c.w,c]));
+const TIMES=[[30,'30 mp'],[60,'1 perc'],[90,'1:30'],[120,'2 perc']];
+const NAMES=['Kékek','Rózsaszínek','Narancsok','Türkizek'];
+const LABEL={ok:'Kitalálva',pass:'Passz −1',tabu:'Tabu −1',out:'Lejárt 0',skip:'Volt már 0'};
+const NEXT={ok:'pass',pass:'tabu',tabu:'skip',out:'ok',skip:'ok'};
+const KEY='tabu-hu-2';
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+
+let S={time:60,mute:false,turn:0,deck:0,decks:[],round:[],screen:'start',teams:[{c:0,name:NAMES[0],score:0},{c:1,name:NAMES[1],score:0}]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.teams)&&o.teams.length>1)S=Object.assign(S,o)}catch(e){}
+if(!Array.isArray(S.decks)||S.decks.length!==DECKS)S.decks=Array.from({length:DECKS},()=>({o:[],p:0}));
+if(!(S.deck>=0&&S.deck<DECKS))S.deck=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* hang, rezges, ebren tartas */
+let ac=null,lock=null;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function tone(f,d,type,at,to){if(S.mute||!ac)return;try{const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function awake(on){try{if(on&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){await lock.release()}}catch(e){}}
+
+/* kepernyok */
+function show(name){
+  S.screen=name;
+  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===name));
+  const themed=['ready','play','summary'].includes(name);
+  if(themed)document.body.dataset.t=S.teams[S.turn].c;else delete document.body.dataset.t;
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
+  document.querySelectorAll('.conf').forEach(c=>c.remove());
+  ({start:drawStart,ready:drawReady,summary:drawSummary,end:drawEnd}[name]||(()=>{}))();
+  if(name!=='play')awake(false);
+  save();
+}
+function segs(){document.querySelectorAll('.seg').forEach(g=>{g.replaceChildren(...TIMES.map(([s,l])=>{const b=el('button',S.time===s?'on':'',l);b.setAttribute('aria-pressed',S.time===s);b.onclick=()=>{S.time=s;segs();save()};return b}))})}
+
+const remain=i=>SIZE-S.decks[i].p;
+function leftText(){const n=remain(S.deck);return (S.deck+1)+'. pakli: '+(n===SIZE?'mind a '+SIZE+' szó hátravan':n?SIZE+' szóból még '+n+' van hátra':'minden szó sorra került, újrakeverem')}
+function drawDecks(){
+  $('decks').replaceChildren(...S.decks.map((d,i)=>{const b=el('button',i===S.deck?'on':'',i+1);b.setAttribute('aria-label',(i+1)+'. pakli');b.setAttribute('aria-pressed',i===S.deck);b.onclick=()=>{S.deck=i;drawDecks();save()};return b}));
+  $('dl').textContent=leftText();
+}
+function drawStart(){
+  segs();drawDecks();
+  $('teams').replaceChildren(...S.teams.map((t,i)=>{
+    const r=el('div','team');r.dataset.t=t.c;
+    const n=el('input');n.value=t.name;n.maxLength=16;n.setAttribute('aria-label',(i+1)+'. csapat neve');
+    n.oninput=()=>{t.name=n.value;save()};n.onfocus=()=>n.select();n.onkeydown=e=>{if(e.key==='Enter')n.blur()};
+    r.append(n);
+    if(S.teams.length>2){const x=el('button','','×');x.setAttribute('aria-label',t.name+' törlése');x.onclick=()=>{S.teams.splice(i,1);drawStart();save()};r.append(x)}
+    return r}));
+  $('add').style.display=S.teams.length<4?'':'none';
+}
+$('add').onclick=()=>{const c=[0,1,2,3].find(k=>!S.teams.some(t=>t.c===k));S.teams.push({c,name:NAMES[c],score:0});drawStart();save()};
+$('go').onclick=()=>{S.teams.forEach(t=>{t.name=t.name.trim()||NAMES[t.c];t.score=0});S.turn=0;S.round=[];audio();show('ready')};
+
+function rows(list){return list.map(t=>{const r=el('div','row');r.dataset.t=t.c;r.append(el('span','',t.name),el('b','',String(t.score).replace('-','−')));return r})}
+function drawReady(){segs();$('rname').textContent=S.teams[S.turn].name;$('board').replaceChildren(...rows(S.teams));$('rl').textContent=(S.deck+1)+'. pakli, még '+(remain(S.deck)||SIZE)+' szó';$('mute').textContent=S.mute?'Hang: ki':'Hang: be'}
+$('mute').onclick=()=>{S.mute=!S.mute;audio();drawReady();tone(700,.12);save()};
+$('finish').onclick=()=>show('end');
+$('round').onclick=startRound;
+
+/* pakli */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(){
+  const d=S.decks[S.deck];
+  if(d.o.length!==SIZE||d.p>=SIZE){
+    /* uj keveres; ami ebben a korben mar szerepelt, az a pakli vegere kerul */
+    const now=new Set(S.round.map(x=>x.w)),a=shuffle(Array.from({length:SIZE},(_,k)=>S.deck*SIZE+k));
+    d.o=[...a.filter(k=>!now.has(CARDS[k].w)),...a.filter(k=>now.has(CARDS[k].w))];d.p=0;
+  }
+  return CARDS[d.o[d.p++]];
+}
+
+/* kor */
+let cur=null,left=0,endAt=0,running=false,raf=0,lastSec=-1,quiet=0;
+function startRound(){
+  audio();S.round=[];left=S.time*1000;lastSec=-1;
+  $('play').classList.remove('paused','hurry');show('play');
+  $('tn').textContent=S.teams[S.turn].name;
+  try{history.pushState({p:1},'')}catch(e){}
+  deal('inR');run();
+}
+function deal(anim){
+  cur=draw();save();
+  $('tab').replaceChildren(...cur.t.map(x=>el('div','',x)));
+  $('word').textContent=cur.w;fit($('word'));
+  $('cp').textContent=S.round.filter(x=>x.s==='pass').length+' eddig';
+  $('co').textContent=S.round.filter(x=>x.s==='ok').length+' eddig';
+  const c=$('card');c.classList.remove('inR','inL');void c.offsetWidth;c.classList.add(anim);
+  quiet=Date.now()+260;
+}
+function fit(w){let s=Math.min(58,innerWidth*.145);w.style.fontSize=s+'px';while(s>18&&(w.scrollWidth>w.clientWidth||w.scrollHeight>w.clientHeight)){s-=2;w.style.fontSize=s+'px'}}
+function run(){running=true;endAt=Date.now()+left;awake(true);cancelAnimationFrame(raf);tick()}
+function tick(){
+  if(!running)return;
+  left=Math.max(0,endAt-Date.now());
+  const sec=Math.ceil(left/1000);
+  $('bar').style.transform='scaleX('+left/(S.time*1000)+')';
+  if(sec!==lastSec){lastSec=sec;$('clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+    $('play').classList.toggle('hurry',sec<=5);if(sec<=5&&sec>0){tone(880,.1);buzz(60)}}
+  if(left<=0)return stop(true);
+  raf=requestAnimationFrame(tick);
+}
+function answer(s){if(!running||Date.now()<quiet)return;S.round.push({w:cur.w,s});
+  if(s==='ok'){tone(620,.1,'triangle');tone(930,.16,'triangle',.08);buzz(25)}else{tone(240,.16,'triangle');buzz(25)}
+  deal(s==='ok'?'inR':'inL')}
+$('ok').onclick=()=>answer('ok');$('pass').onclick=()=>answer('pass');$('skip').onclick=()=>answer('skip');
+function pause(){if(!running)return;running=false;left=Math.max(0,endAt-Date.now());cancelAnimationFrame(raf);$('play').classList.add('paused');awake(false)}
+function resume(){if(S.screen!=='play'||running)return;audio();$('play').classList.remove('paused');fit($('word'));run()}
+$('pause').onclick=()=>running?pause():resume();$('resume').onclick=resume;$('endnow').onclick=()=>stop(false);
+function stop(timeup){
+  running=false;cancelAnimationFrame(raf);
+  S.round.push({w:cur.w,s:'out'});
+  if(timeup){tone(330,.9,'sawtooth',0,90);tone(247,.9,'square',0,70);buzz([300,100,500])}
+  quiet=Date.now()+900;show('summary');
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+addEventListener('popstate',()=>{if($('peek').classList.contains('on')){closePeek();try{history.pushState({p:1},'')}catch(e){}return}if(S.screen==='play'){pause();try{history.pushState({p:1},'')}catch(e){}}});
+addEventListener('resize',()=>{if(S.screen==='play')fit($('word'));if($('peek').classList.contains('on'))fit($('pw'))});
+
+const pts=()=>S.round.reduce((a,x)=>a+(x.s==='ok'?1:x.s==='pass'||x.s==='tabu'?-1:0),0);
+function drawSummary(){
+  $('sh').textContent=S.teams[S.turn].name+': vége a körnek!';
+  const p=pts();
+  $('s1').textContent=S.round.filter(x=>x.s==='ok').length;$('s2').textContent=S.round.filter(x=>x.s==='pass').length;
+  $('s3').textContent=(p>0?'+':p<0?'−':'')+Math.abs(p);
+  $('list').replaceChildren(...S.round.map((x,i)=>{
+    const r=el('div','li'),m=Math.max(...x.w.split(/[ -]/).map(q=>q.length)),n=el('button','nm'+(m>16?' xl':m>12?' lg':'')),b=el('button','st s-'+x.s,LABEL[x.s]);
+    n.innerHTML='<svg viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="19" rx="3" fill="#fff" stroke="#1B0F4F" stroke-width="3"/><path d="M2 3h14v5H2z" fill="#1B0F4F"/></svg>';
+    n.append(el('span','',x.w));n.setAttribute('aria-label',x.w+' kártyája');
+    n.onclick=()=>{if(Date.now()>=quiet)peek(x.w)};
+    b.setAttribute('aria-label',x.w+': '+LABEL[x.s]+', módosítás');
+    b.onclick=()=>{if(Date.now()<quiet)return;x.s=x.s==='tabu'&&i===S.round.length-1?'out':NEXT[x.s];drawSummary();save()};
+    r.append(n,b);return r}));
+}
+function peek(w){const c=BYW.get(w);if(!c)return;$('pw').textContent=c.w;$('pt').replaceChildren(...c.t.map(x=>el('div','',x)));$('peek').classList.add('on');fit($('pw'))}
+function closePeek(){$('peek').classList.remove('on')}
+$('peek').onclick=closePeek;
+$('next').onclick=()=>{if(Date.now()<quiet)return;S.teams[S.turn].score+=pts();S.round=[];S.turn=(S.turn+1)%S.teams.length;show('ready')};
+
+function drawEnd(){
+  const o=[...S.teams].sort((a,b)=>b.score-a.score),top=o.filter(t=>t.score===o[0].score);
+  $('wh').textContent=top.length>1?'Döntetlen!':'Győztes csapat';$('wn').textContent=top.map(t=>t.name).join(' és ');
+  $('fin').replaceChildren(...rows(o));
+  const col=['#FFE01B','#FF45B0','#19C9E6','#FF8A00','#fff'];
+  for(let i=0;i<36;i++){const c=el('i','conf');c.style.cssText=`left:${Math.random()*100}%;background:${col[i%5]};--x:${Math.random()*120-60}px;animation-duration:${3+Math.random()*3}s;animation-delay:${-Math.random()*6}s`;$('end').prepend(c)}
+}
+$('cont').onclick=()=>show('ready');
+$('new').onclick=()=>{S.teams.forEach(t=>t.score=0);S.turn=0;show('start')};
+
+if(!['start','ready','summary','end'].includes(S.screen)||(S.screen==='summary'&&!S.round.length))S.screen='ready';
+show(S.screen);
+</script>
+</body>
+</html>
