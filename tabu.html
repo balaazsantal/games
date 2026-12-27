@@ -23,7 +23,11 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-of
 .scr{position:fixed;inset:0;max-width:520px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:14px}
 .scr.on{display:flex}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--ink);border-radius:20px;padding:6px;flex:none}
-.seg button{color:#fff;font-weight:800;font-size:17px;height:46px;border-radius:14px}
+.hdr{display:flex;gap:8px;flex:none}.hdr .seg{flex:1;min-width:0}
+.lang{display:flex;gap:4px;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:2px;flex:none}
+.lang button{width:42px;height:46px;border-radius:13px;font-weight:900;font-size:16px}
+.lang .on{background:var(--ink);color:#fff}
+.seg button{color:#fff;font-weight:800;font-size:clamp(13px,3.9vw,17px);height:46px;border-radius:14px;white-space:nowrap}
 .seg .on{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 #C79A00}
 .panel,.card{background:#fff;border:5px solid var(--ink);border-radius:30px;box-shadow:0 9px 0 var(--ink);margin-bottom:9px}
 .btn{position:relative;overflow:hidden;border:5px solid var(--ink);border-radius:26px;color:#fff;font-weight:900;font-size:25px;min-height:84px;padding:12px 8px 15px;line-height:1.1;flex:none;box-shadow:inset 0 -9px 0 var(--d),0 6px 0 var(--ink);background:var(--c);margin-bottom:6px;transition:transform .06s,box-shadow .06s}
@@ -84,7 +88,7 @@ h2{font-size:23px;font-weight:900;line-height:1.15}
 .paused .acts .btn{opacity:.45}
 .acts{display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;flex:none;align-items:center}
 .acts .btn{font-size:clamp(19px,5.7vw,25px);padding-left:2px;padding-right:2px}
-.acts .skip{--c:#6F66A3;--d:#453D75;font-size:15px;font-weight:800;min-height:58px;border-width:4px;border-radius:18px;padding:6px 0 10px;line-height:1.05;box-shadow:inset 0 -6px 0 var(--d),0 4px 0 var(--ink)}
+.acts .skip{word-spacing:100vw;--c:#6F66A3;--d:#453D75;font-size:15px;font-weight:800;min-height:58px;border-width:4px;border-radius:18px;padding:6px 0 10px;line-height:1.05;box-shadow:inset 0 -6px 0 var(--d),0 4px 0 var(--ink)}
 .acts .skip::before{display:none}
 /* osszesito */
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -110,7 +114,7 @@ h2{font-size:23px;font-weight:900;line-height:1.15}
 .win b{display:block;font-size:42px;font-weight:900;line-height:1.08;overflow-wrap:anywhere}
 .conf{position:fixed;top:-30px;width:13px;height:20px;border-radius:3px;pointer-events:none;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(var(--x),112vh) rotate(900deg)}}
-@media (max-height:620px){.scr{gap:9px;padding-top:9px;padding-bottom:9px}.btn{min-height:70px;font-size:22px;padding:9px 8px 12px}.clock{font-size:36px}.ico{width:50px;height:50px}.seg button{height:40px}.panel{padding:12px}.who b{font-size:30px}.word{min-height:66px}.tab{gap:5px;padding:7px}}
+@media (max-height:620px){.scr{gap:9px;padding-top:9px;padding-bottom:9px}.btn{min-height:70px;font-size:22px;padding:9px 8px 12px}.clock{font-size:36px}.ico{width:50px;height:50px}.seg button,.lang button{height:40px}.panel{padding:12px}.who b{font-size:30px}.word{min-height:66px}.tab{gap:5px;padding:7px}}
 @media (prefers-reduced-motion:reduce){.rays,.logo span,.conf,.inR,.inL,.hurry .clock,#peek .card{animation:none}}
 </style>
 </head>
@@ -118,55 +122,56 @@ h2{font-size:23px;font-weight:900;line-height:1.15}
 <div class="rays"></div><div class="dots"></div>
 
 <section class="scr" id="start">
-  <div class="seg"></div>
+  <div class="hdr"><div class="seg"></div><div class="lang" role="group"></div></div>
   <div class="logo" role="img" aria-label="Tabu"><span>T</span><span>A</span><span>B</span><span>U</span></div>
   <div class="panel grow">
-    <h2>Pakli</h2>
+    <h2 data-i="deck"></h2>
     <div class="decks" id="decks"></div><p class="left" id="dl"></p>
-    <h2>Csapatok</h2>
+    <h2 data-i="teams"></h2>
     <div id="teams"></div>
-    <button class="add" id="add">+ Új csapat</button>
-    <p>Magyarázd el a felső szót úgy, hogy se azt, se az alatta lévő ötöt nem mondod ki. Kitalált szó: +1 pont. Passz és kimondott tiltott szó: −1 pont. Volt már: 0 pont, ha nemrég szerepelt a szó.</p>
+    <button class="add" id="add" data-i="add"></button>
+    <p data-i="rules"></p>
   </div>
-  <button class="btn sunb" id="go">Játék indítása</button>
+  <button class="btn sunb" id="go" data-i="start"></button>
 </section>
 
 <section class="scr" id="ready">
-  <div class="seg"></div>
-  <div class="panel who"><h2>Most jön</h2><b id="rname"></b><p>Add a telefont annak, aki magyaráz. Az ellenfél figyelje a tiltott szavakat.</p></div>
-  <div class="panel grow"><div class="hd"><h2>Állás</h2><span id="rl"></span></div><div id="board"></div></div>
-  <div class="two"><button class="plain" id="finish">Játék vége</button><button class="plain" id="mute"></button></div>
-  <button class="btn sunb" id="round">Kör indítása</button>
+  <div class="hdr"><div class="seg"></div><div class="lang" role="group"></div></div>
+  <div class="panel who"><h2 data-i="turn"></h2><b id="rname"></b><p data-i="hand"></p></div>
+  <div class="panel grow"><div class="hd"><h2 data-i="score"></h2><span id="rl"></span></div><div id="board"></div></div>
+  <div class="two"><button class="plain" id="finish" data-i="finish"></button><button class="plain" id="mute"></button></div>
+  <button class="btn sunb" id="round" data-i="round"></button>
 </section>
 
 <section class="scr" id="play">
   <div class="top"><div class="clock" id="clock">1:00</div><div class="tn" id="tn"></div>
-    <button class="ico" id="pause" aria-label="Szünet"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button></div>
+    <button class="ico" id="pause"><svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button></div>
   <div class="bar"><i id="bar"></i></div>
   <div class="card" id="card"><div class="word" id="word"></div><div class="tab" id="tab"></div>
-    <div class="hold"><h2>Szünet</h2><button class="btn sunb" id="resume">Folytatás</button><button class="plain" id="endnow">Kör befejezése</button></div></div>
-  <div class="acts"><button class="btn red" id="pass">Passz<small id="cp"></small></button><button class="btn skip" id="skip">Volt már</button><button class="btn green" id="ok">Következő<small id="co"></small></button></div>
+    <div class="hold"><h2 data-i="paused"></h2><button class="btn sunb" id="resume" data-i="resume"></button><button class="plain" id="endnow" data-i="endnow"></button></div></div>
+  <div class="acts"><button class="btn red" id="pass"><span data-i="pass"></span><small id="cp"></small></button><button class="btn skip" id="skip" data-i="skip"></button><button class="btn green" id="ok"><span data-i="ok"></span><small id="co"></small></button></div>
 </section>
 
 <section class="scr" id="summary">
   <div class="panel grow"><h2 id="sh"></h2>
-    <div class="sum"><div class="s-ok"><b id="s1"></b>kitalálva</div><div class="s-pass"><b id="s2"></b>passz</div><div class="s-tabu"><b id="s3"></b>pont</div></div>
-    <p>Koppints a szóra, ha látni szeretnéd a kártyáját, vagy a színes gombra, ha javítanád az eredményt.</p><div id="list"></div></div>
-  <button class="btn sunb" id="next">Pontok mentése</button>
+    <div class="sum"><div class="s-ok"><b id="s1"></b><span data-i="n1"></span></div><div class="s-pass"><b id="s2"></b><span data-i="n2"></span></div><div class="s-tabu"><b id="s3"></b><span data-i="n3"></span></div></div>
+    <p data-i="hint"></p><div id="list"></div></div>
+  <button class="btn sunb" id="next" data-i="savep"></button>
 </section>
 
 <section class="scr" id="end">
   <div class="panel win"><h2 id="wh"></h2><b id="wn"></b></div>
-  <div class="panel grow"><h2>Végeredmény</h2><div id="fin"></div></div>
-  <button class="plain" id="cont">Folytatjuk a játékot</button>
-  <button class="btn sunb" id="new">Új játék</button>
+  <div class="panel grow"><h2 data-i="final"></h2><div id="fin"></div></div>
+  <button class="plain" id="cont" data-i="cont"></button>
+  <button class="btn sunb" id="new" data-i="again"></button>
 </section>
 
-<div id="peek" role="dialog" aria-modal="true" aria-label="Kártya"><div class="card"><div class="word" id="pw"></div><div class="tab" id="pt"></div></div><button class="btn sunb" id="pc">Bezárás</button></div>
+<div id="peek" role="dialog" aria-modal="true"><div class="card"><div class="word" id="pw"></div><div class="tab" id="pt"></div></div><button class="btn sunb" id="pc" data-i="close"></button></div>
 
 <script>
 'use strict';
-const CARDS=`Lelkiismeret|bűntudat,belső,hang,Tücsök Tihamér,rossz
+const parse=s=>s.trim().split('\n').map(l=>{const p=l.split('|');return{w:p[0],t:p[1].split(',')}});
+const ALL={hu:parse(`Lelkiismeret|bűntudat,belső,hang,Tücsök Tihamér,rossz
 Szagol|orr,illat,parfüm,virág,büdös
 Gitár|húr,penget,rock,hangszer,akkord
 Fiók|húz,szekrény,zokni,asztal,rejt
@@ -1665,22 +1670,1562 @@ Alkalmazás|telefon,letölt,program,app,ikon
 Csengő|ajtó,nyomni,vendég,hang,iskola
 Mézeskalács|karácsony,szív,Debrecen,süt,ház
 Pénz|forint,bank,fizet,gazdag,tárca
-Pék|kenyér,hajnal,kifli,liszt,kemence`.trim().split('\n').map(l=>{const p=l.split('|');return{w:p[0],t:p[1].split(',')}});
-const DECKS=6,SIZE=CARDS.length/DECKS;
-const BYW=new Map(CARDS.map(c=>[c.w,c]));
-const TIMES=[[30,'30 mp'],[60,'1 perc'],[90,'1:30'],[120,'2 perc']];
-const NAMES=['Kékek','Rózsaszínek','Narancsok','Türkizek'];
-const LABEL={ok:'Kitalálva',pass:'Passz −1',tabu:'Tabu −1',out:'Lejárt 0',skip:'Volt már 0'};
+Pék|kenyér,hajnal,kifli,liszt,kemence`),en:parse(`Aladdin|lamp,genie,three wishes,carpet,Jasmine
+Witch|broom,hat,black cat,spell,Hansel and Gretel
+Sunflower|yellow,Van Gogh,seeds,tall,oil
+Garage|car,house,door,park,band
+Treasure|pirate,gold,map,chest,island
+Skate|ice,board,wheels,shoes,rink
+Shooting star|wish,night,sky,fall,August
+Spider|web,eight,legs,fly,scary
+India|curry,Taj Mahal,Gandhi,Bollywood,cow
+Feather|bird,light,pillow,tickle,wing
+Lawn mower|grass,garden,cut,machine,noise
+Iron Man|Tony Stark,suit,Marvel,Robert Downey Jr.,metal
+Pigeon|city,bird,bread,gray,message
+Tunnel|dark,mountain,train,light at the end,underground
+Poker|cards,bluff,face,casino,Lady Gaga
+Visit|guest,grandma,hospital,go,museum
+Beyoncé|singer,Single Ladies,Jay-Z,queen,Halo
+Wash|hands,clean,soap,water,dirty
+Socks|feet,shoes,pair,smell,Christmas
+Kiwi|New Zealand,green,fuzzy,bird,fruit
+Oxygen|breathe,air,O2,lungs,plants
+Armor|knight,metal,Iron Man,protect,wear
+Waiter|restaurant,serve,tip,menu,order
+Festival|music,tent,summer,Coachella,mud
+Key|lock,door,open,car,piano
+Hide|seek,find,secret,behind,game
+Venice|gondola,canals,Italy,carnival,water
+Zero|nothing,number,Coke,round,before one
+Alibi|crime,police,murder,innocent,where
+First date|nervous,restaurant,love,kiss,Tinder
+Drunk|alcohol,beer,walk,police,party
+Wallet|money,pocket,cards,leather,pickpocket
+Fencing|sword,mask,white,duel,Musketeers
+Intelligence|smart,IQ,Einstein,brain,clever
+Shoulder|arm,shrug,head,backpack,cry
+Fly|bird,plane,wings,air,insect
+Lose|win,find,game,weight,keys
+Coal|black,mine,Santa,burn,energy
+French fries|potato,ketchup,McDonald's,salt,fast food
+Tram|rails,city,electric,yellow,ticket
+Viking|Norway,ship,helmet,horns,warrior
+Hairdresser|cut,scissors,salon,style,blow dry
+Gorilla|King Kong,ape,chest,big,strong
+Sneeze|nose,bless you,cold,achoo,pepper
+Shirt|button,wear,tie,collar,iron
+Shake|hand,milk,Taylor Swift,move,earthquake
+Laugh|funny,joke,haha,happy,loud
+Shampoo|hair,wash,shower,bottle,foam
+Robbery|bank,steal,mask,money,gun
+Wikipedia|encyclopedia,information,online,articles,free
+Scorpion|sting,tail,desert,zodiac,venom
+Complain|unhappy,customer,manager,whine,bad
+Scarf|neck,winter,warm,knit,wrap
+Black|color,dark,white,night,coal
+Librarian|books,quiet,shh,glasses,shelf
+Dolphin|smart,jump,ocean,mammal,Flipper
+Isaac Newton|gravity,apple,physicist,tree,law
+Battery|charge,phone,energy,AA,empty
+Doll|Barbie,girl,toy,play,Chucky
+Visa|Mastercard,travel,country,card,permission
+Dishwasher|plates,clean,machine,kitchen,dirty
+Deer|antlers,forest,Bambi,hunt,headlights
+Printer|paper,ink,computer,3D,office
+Hitchhike|thumb,road,car,free,ride
+Handcuffs|police,arrest,wrists,metal,key
+Olympics|rings,five,torch,Greece,four years
+Phone|call,mobile,ring,screen,talk
+Pharmacist|medicine,pills,sell,prescription,store
+Escape|prison,run away,room,free,get out
+Polar bear|white,ice,Arctic,cold,Coca-Cola
+Bachelor party|groom,wedding,friends,Las Vegas,last night
+Emoji|smiley,yellow,text,faces,message
+Asia|China,continent,big,rice,Japan
+Listen|ears,music,hear,podcast,attention
+Madonna|singer,Like a Virgin,Material Girl,pop,eighties
+Antarctica|penguins,ice,cold,continent,south
+Crystal ball|future,fortune teller,glass,see,round
+Slippery|ice,wet,soap,fall,floor
+Triangle|three,shape,sides,Bermuda,instrument
+Strawberry|red,seeds,fruit,cream,field
+Big Ben|clock,London,bell,tower,England
+Sculptor|statue,marble,Michelangelo,clay,art
+Law|judge,rules,police,Jude,illegal
+Seagull|beach,steal,bird,fries,white
+Tuxedo|James Bond,black,elegant,wedding,penguin
+Flag|country,colors,wave,national,pole
+Vampire|blood,Dracula,Twilight,garlic,teeth
+Tomorrow|today,day,after,next,future
+Plaster cast|broken,arm,leg,white,signatures
+Robin Hood|rich,poor,arrow,forest,Sherwood
+Train|rails,station,Thomas,wagon,ticket
+Swan|white,neck,lake,ballet,ugly duckling
+Walt Disney|Mickey Mouse,cartoon,castle,animation,Snow White
+Las Vegas|casino,Nevada,Elvis,gamble,hangover
+Table tennis|ping-pong,small,paddle,China,net
+Elon Musk|Tesla,SpaceX,rich,Twitter,Mars
+Nest|bird,egg,tree,build,twigs
+Birthday|cake,candles,year,happy,born
+Beach|sand,sea,sun,towel,waves
+Band-Aid|cut,finger,stick,wound,blood
+Drums|sticks,beat,loud,band,rhythm
+Peach|fuzzy,fruit,Georgia,orange,pit
+Win|lose,first,game,prize,trophy
+Fortune teller|future,cards,crystal ball,palm,predict
+Point|finger,show,direction,rude,sharp
+Head|hat,brain,neck,shoulders,body
+Bacon|pig,breakfast,crispy,eggs,strips
+Scotland|kilt,whisky,bagpipes,Nessie,Edinburgh
+Blender|smoothie,mix,kitchen,fruit,blades
+Divorce|marriage,end,lawyer,couple,split
+Throw|ball,catch,arm,away,hand
+Crutch|broken,leg,walk,support,armpit
+Shadow|dark,light,follow,Peter Pan,sun
+Allergy|sneeze,pollen,peanuts,cat,itch
+Love|heart,kiss,hate,feeling,Valentine
+James Bond|007,martini,agent,Daniel Craig,shaken
+Truth or dare|game,questions,party,bottle,challenge
+Drought|dry,water,rain,desert,lack
+Karate|kick,belt,Japan,Kid,martial art
+Ticket|cinema,train,buy,golden,parking
+Donkey|stubborn,Shrek,gray,ears,carry
+Nightmare|bad,dream,Freddy Krueger,sleep,scary
+Cook|kitchen,food,chef,stove,recipe
+Alaska|cold,ice,bears,state,salmon
+Question|answer,ask,mark,why,quiz
+Photographer|camera,picture,wedding,smile,lens
+Ambulance|hospital,siren,emergency,sick,car
+Summer|hot,season,beach,vacation,July
+Handbag|woman,carry,Gucci,leather,lipstick
+Cereal|milk,breakfast,bowl,box,morning
+Eye|see,blue,look,two,blink
+Jet lag|time zone,tired,plane,travel,sleep
+Email|send,inbox,spam,letter,computer
+River|water,Danube,flow,bridge,Amazon
+Amazon|river,jungle,Bezos,online,Brazil
+Lionel Messi|Argentina,football,Barcelona,small,Miami
+Screen|computer,TV,look,phone,touch
+Exaggerate|more,bigger,too much,truth,drama
+Steal|thief,rob,take,bank,crime
+Pants|legs,wear,jeans,zipper,trousers
+Pinocchio|nose,wood,lie,puppet,Geppetto
+Carry|bag,hold,hands,heavy,bring
+Wand|magic,Harry Potter,stick,wizard,fairy
+Suitcase|travel,pack,wheels,airport,vacation
+Apologize|sorry,forgive,mistake,say,regret
+Stairs|climb,up,steps,elevator,floor
+Water polo|pool,ball,cap,goal,swimming
+Mosque|Islam,pray,Friday,minaret,shoes
+Candy|sweet,Halloween,sugar,trick or treat,kids
+Thermometer|fever,temperature,mercury,degrees,measure
+Barbecue|grill,summer,meat,garden,charcoal
+Autumn|leaves,season,fall,October,orange
+Easter|bunny,eggs,Jesus,spring,chocolate
+Milk|cow,white,cereal,drink,dairy
+New Zealand|Hobbit,kiwi,sheep,rugby,Australia
+Podcast|listen,episode,talk,Spotify,Joe Rogan
+Kick|foot,ball,karate,leg,football
+Marilyn Monroe|blonde,white dress,diamonds,actress,wind
+Million|zeros,number,dollars,thousand,lottery
+Monopoly|board game,money,jail,hotels,streets
+Problem|solve,Houston,trouble,math,difficult
+Priest|church,wedding,confess,Sunday,religion
+Dragonfly|wings,insect,water,pond,long
+Retirement|old,work,pension,65,stop
+Camp|tent,fire,forest,sleep,summer
+Bakery|bread,cake,fresh,smell,morning
+Burp|gas,mouth,soda,rude,baby
+Elbow|arm,bend,joint,table,middle
+Earring|pierced,jewelry,pair,lobe,pirate
+Horn|unicorn,car,rhino,bull,honk
+Vacuum cleaner|dust,carpet,suck,floor,noise
+Pen|write,ink,blue,paper,Bic
+Satellite|space,orbit,TV,dish,Sputnik
+Selfish|share,only,me,egoist,others
+Architect|building,plan,design,house,draw
+Eagle|bird,America,sharp,fly,bald
+Smell|nose,perfume,stink,flowers,sense
+Wardrobe|clothes,Narnia,hang,closet,doors
+Razor|shave,beard,blade,sharp,legs
+Accordion|squeeze,French,instrument,keys,folk
+Oscar|award,golden,movie,actor,DiCaprio
+Electrician|wires,light,shock,fix,power
+Miracle|Jesus,impossible,Christmas,wonder,happen
+Watch|wrist,time,Rolex,look,hands
+Teacher|school,students,class,blackboard,homework
+Helicopter|fly,propeller,pilot,rescue,noise
+Hospital|doctor,sick,nurse,bed,ambulance
+Broccoli|green,vegetable,tree,healthy,kids
+Recipe|cook,ingredients,book,food,grandma
+Concert|band,stage,live,music,tickets
+Choir|sing,church,Sister Act,voices,together
+Doctor|hospital,sick,patient,medicine,Who
+Transparent|see through,glass,window,clear,plastic
+Ballet|dance,Swan Lake,tutu,toes,Billy Elliot
+Brain|think,smart,head,zombie,neurons
+Borrow|lend,give back,money,library,take
+Sahara|desert,Africa,sand,hot,camel
+Eurovision|song,contest,ABBA,countries,points
+Cactus|desert,spikes,Mexico,water,green
+Helmet|head,motorcycle,safety,protect,bike
+Refrigerator|cold,food,kitchen,magnet,milk
+Tsunami|wave,big,Japan,ocean,flood
+Mickey Mouse|Disney,ears,Minnie,cartoon,Pluto
+Kiss|lips,love,mouth,French,mistletoe
+Turtle|shell,slow,ninja,swim,old
+Bruise|blue,hit,skin,purple,fall
+Orchestra|conductor,violin,music,classical,instruments
+Thanksgiving|turkey,November,America,pilgrims,family
+Ghost|Casper,white,haunted,Swayze,sheet
+Banana|yellow,monkey,peel,fruit,slip
+Casino|Las Vegas,money,roulette,poker,gamble
+Coat|winter,warm,long,wear,buttons
+King Kong|gorilla,skyscraper,big,monster,Godzilla
+Eyebrow|face,hair,raise,pluck,above
+Paradise|heaven,Adam and Eve,apple,perfect,Coldplay
+Shark|teeth,Jaws,fin,ocean,attack
+Highway|fast,cars,road,speed,toll
+Dandelion|blow,yellow,wish,flower,white
+Opera|Pavarotti,sing,fat lady,Phantom,Sydney
+Gold|yellow,expensive,metal,first,ring
+Election|vote,president,party,politician,win
+Pregnancy|baby,nine months,belly,woman,birth
+Stroller|baby,push,wheels,walk,sit
+Kneel|pray,propose,church,down,leg
+Carpet|floor,Aladdin,flying,vacuum,rug
+UFO|alien,flying,saucer,space,Roswell
+Horseshoe|luck,metal,foot,U,blacksmith
+Hug|arms,squeeze,love,bear,embrace
+Chew|teeth,gum,food,bite,mouth
+Heaven|angels,God,clouds,hell,die
+Mountain|high,climb,Everest,ski,top
+Sweat|hot,armpit,run,gym,wet
+Rain|wet,umbrella,water,clouds,drops
+Bodyguard|protect,Whitney Houston,celebrity,strong,Kevin Costner
+Evolution|Darwin,monkey,Pokémon,change,species
+Password|secret,login,123456,account,forget
+Hamster|wheel,cage,cheeks,pet,rodent
+Rule|break,must,law,follow,Fight Club
+Cemetery|dead,grave,buried,flowers,tombstone
+Eraser|pencil,rubber,mistake,remove,pink
+Christmas tree|decorate,December,presents,pine,lights
+Fire|hot,burn,flame,red,wood
+Saw|cut,wood,horror,teeth,tool
+Apple|fruit,red,iPhone,tree,doctor
+Doorbell|ring,button,visitor,press,ding dong
+Sail|boat,wind,sea,captain,ship
+Kindergarten|children,play,small,before,Schwarzenegger
+Earthquake|shake,ground,Richter,Japan,building
+Mustard|yellow,hot dog,sauce,spicy,Dijon
+Cristiano Ronaldo|Portugal,football,seven,Siuuu,Real Madrid
+Predict|future,fortune teller,weather,guess,crystal ball
+Strike|work,stop,bowling,union,protest
+Meditate|yoga,Buddha,calm,breathe,silence
+Mona Lisa|smile,Leonardo,Louvre,painting,woman
+Wasp|sting,yellow,buzz,bee,nest
+Crown|king,queen,head,gold,tooth
+Snake|venom,slither,hiss,bite,long
+Octopus|eight,arms,ink,tentacles,sea
+Clean|dirty,house,wash,vacuum,soap
+Run|fast,legs,marathon,jog,shoes
+Habit|smoking,every day,bad,routine,do
+Back|spine,behind,pain,front,scratch
+Vanilla|ice cream,flavor,white,bean,plain
+Ex|former,girlfriend,break up,before,relationship
+Sumo|Japan,heavy,wrestling,diaper,big
+Monkey|banana,tree,climb,tail,ape
+Ice|cold,frozen,water,cube,slippery
+Bed|sleep,pillow,night,mattress,lie
+Grass|green,cow,mow,garden,lawn
+Giant|big,tall,Jack,beanstalk,small
+Escalator|stairs,mall,moving,up,down
+Driver's license|car,test,document,exam,eighteen
+Freedom|prison,Braveheart,liberty,bird,choose
+Skeleton|bones,Halloween,skull,body,closet
+Crawl|baby,knees,hands,floor,walk
+Norway|fjords,Oslo,Vikings,salmon,ski
+Bus|driver,stop,passengers,big,ticket
+Crocodile|teeth,river,reptile,green,tears
+Bracelet|wrist,jewelry,arm,friendship,gold
+Attic|roof,house,old,dust,top
+Yawn|tired,mouth,open,contagious,bored
+Shell|beach,turtle,egg,snail,sea
+Draw|pencil,paper,picture,art,sketch
+London|Big Ben,England,Thames,red bus,king
+Glass|drink,break,window,transparent,wine
+Magic|wand,Harry Potter,trick,wizard,rabbit
+Gardener|flowers,plants,water,grass,dig
+Cashier|supermarket,money,store,pay,receipt
+Belgium|waffles,Brussels,chocolate,beer,Tintin
+Comedy|laugh,funny,movie,humor,romantic
+Chalk|white,write,board,cheese,teacher
+Skin|cover,sunburn,touch,body,cream
+Eggplant|purple,vegetable,emoji,moussaka,long
+Wig|hair,fake,bald,head,wear
+Mozart|composer,Salzburg,Magic Flute,Requiem,child prodigy
+Paper|write,white,tree,sheet,rock
+Barbie|doll,Ken,pink,Margot Robbie,blonde
+Mouse|cheese,tail,trap,computer,click
+Peel|banana,potato,skin,orange,remove
+Kebab|Turkish,meat,skewer,night,wrap
+Queue|wait,line,stand,British,long
+Atom|small,bomb,nucleus,electron,particle
+Frying pan|eggs,oil,cook,Tangled,hot
+Christmas|tree,Santa,December,presents,Jesus
+Bone|skeleton,dog,break,milk,hard
+Bill|pay,Gates,restaurant,money,Kill
+Hacker|computer,password,illegal,code,Anonymous
+Cigarette|smoke,nicotine,tobacco,lighter,lungs
+Egg|chicken,shell,yolk,fry,Easter
+Shout|loud,voice,angry,scream,mouth
+Eiffel Tower|Paris,iron,France,tall,symbol
+Pickle|cucumber,jar,vinegar,sour,burger
+Castle|king,Dracula,knight,old,sand
+Roundabout|circle,cars,drive,exit,intersection
+Tail|dog,back,wag,animal,mermaid
+Hungary|Budapest,goulash,paprika,Rubik,Danube
+Avalanche|snow,mountain,ski,bury,danger
+Faucet|water,sink,drip,turn,kitchen
+Scarecrow|field,birds,Wizard of Oz,straw,hat
+Cocktail|umbrella,bar,mix,alcohol,James Bond
+Newspaper|read,articles,daily,journalist,morning
+Ponytail|hair,tie,girl,back,horse
+Alarm clock|wake,morning,ring,snooze,time
+Rugby|New Zealand,ball,oval,tackle,scrum
+Mayonnaise|egg,white,sauce,sandwich,oil
+Salt|pepper,white,sea,shaker,taste
+X-ray|bones,broken,see,hospital,picture
+Butcher|meat,knife,cut,sell,pig
+Traffic light|red,green,yellow,stop,cars
+Rice|white,China,grain,sushi,wedding
+T-shirt|cotton,wear,short sleeves,print,summer
+Alps|mountains,ski,Switzerland,Heidi,snow
+Picnic|basket,blanket,park,food,Yogi Bear
+Air conditioner|cool,summer,hot,temperature,car
+Wind|blow,air,kite,Gone with the,strong
+Swimsuit|beach,pool,wear,summer,bikini
+Discount|cheap,sale,Black Friday,price,percent
+Waffle|Belgium,squares,syrup,iron,breakfast
+Bamboo|panda,Asia,grow,plant,green
+Alien|UFO,green,space,E.T.,Mars
+Dessert|sweet,after,cake,meal,ice cream
+Meteor|space,rock,fall,dinosaurs,shower
+Atlantis|sunken,city,lost,ocean,myth
+Read|book,eyes,letters,library,newspaper
+Belt|pants,waist,buckle,leather,seat
+Napkin|mouth,wipe,paper,table,restaurant
+John Lennon|Beatles,Imagine,Yoko Ono,glasses,singer
+Tire|flat,car,rubber,change,air
+Dance|music,floor,ballet,move,tango
+Vet|animals,doctor,pet,sick,dog
+Fog|see,London,gray,thick,weather
+Forest|trees,Robin Hood,green,wood,Gump
+Surgeon|operation,hospital,cut,doctor,scalpel
+President|White House,country,leader,election,USA
+Usain Bolt|fast,Jamaica,100 meters,runner,lightning
+Crush|love,secret,like,squeeze,candy
+Salary|money,month,work,earn,job
+Fall|down,gravity,autumn,drop,trip
+Chef|cook,kitchen,restaurant,Gordon Ramsay,white hat
+Fire extinguisher|red,foam,flames,wall,emergency
+Tip|waiter,money,restaurant,iceberg,ten percent
+Bullfighting|Spain,red cape,matador,horns,arena
+Rooster|morning,wake,crow,hen,farm
+Post office|letter,stamp,package,mail,line
+Taylor Swift|singer,Shake It Off,Eras,cats,blonde
+Los Angeles|Hollywood,Lakers,California,movies,city
+Basement|underground,house,dark,below,stairs
+App|phone,download,store,program,icon
+Skateboard|Tony Hawk,wheels,ramp,tricks,ride
+Butter|bread,spread,yellow,milk,peanut
+Shrimp|seafood,small,pink,ocean,cocktail
+Corn|yellow,cob,pop,field,Mexico
+Bear|honey,hibernate,teddy,grizzly,cave
+Pocket|pants,hand,money,phone,keys
+Breakfast|morning,eggs,first,meal,cereal
+Math|numbers,plus,school,subject,Pythagoras
+Star Wars|Jedi,lightsaber,galaxy,Darth Vader,George Lucas
+Answer|question,reply,correct,phone,quiz
+Cave|bats,dark,Batman,stone age,bear
+Peace|war,dove,Nobel,world,symbol
+Travel|world,plane,suitcase,trip,tourist
+SpongeBob|yellow,square,pineapple,Patrick,sea
+Yoga|stretch,mat,relax,pose,India
+Chopsticks|Asia,sushi,eat,two,wood
+Duck|quack,pond,Donald,rubber,bread
+Arnold Schwarzenegger|Terminator,Austria,bodybuilder,governor,I'll be back
+Hope|optimistic,last,Obama,dies,future
+Leaning Tower of Pisa|Italy,crooked,photo,fall,Galileo
+Spaceship|alien,Star Wars,galaxy,fly,Enterprise
+Price|cost,money,how much,expensive,tag
+Caravan|holiday,camping,tow,home,wheels
+Towel|dry,shower,beach,wet,fabric
+Notebook|write,paper,school,lines,Ryan Gosling
+Laser|light,beam,pointer,red,Star Wars
+Parrot|talk,pirate,colorful,repeat,bird
+Taj Mahal|India,white,tomb,love,Agra
+Donald Trump|president,orange,wall,tower,hair
+Foot|shoe,toes,walk,ball,leg
+Horror movie|scary,blood,Scream,Halloween,fear
+Lazy|work,sofa,sloth,nothing,Garfield
+Pyramid|Egypt,pharaoh,triangle,Giza,mummy
+Tango|Argentina,dance,two,passion,rose
+Bible|book,God,Jesus,church,testament
+Treadmill|run,gym,machine,place,belt
+Crossword|words,newspaper,clues,black squares,solve
+Bottle|water,wine,glass,message,plastic
+Expensive|cheap,money,price,cost,luxury
+Present|gift,now,birthday,Christmas,wrap
+Insomnia|sleep,night,awake,tired,sheep
+Chaos|order,mess,theory,disorder,everything
+Monday|week,first,Garfield,hate,Tuesday
+South Korea|K-pop,Seoul,Samsung,Squid Game,kimchi
+USB stick|files,computer,small,save,plug
+Toaster|bread,slice,pop,breakfast,hot
+Bathtub|water,lie,bubbles,wash,relax
+Chair|sit,legs,table,wood,back
+Poem|rhyme,verse,Shakespeare,short,write
+Oil|Texas,car,olive,black,gasoline
+Snow|white,winter,cold,flakes,Jon
+Lobster|red,claws,expensive,seafood,boil
+Robot|machine,metal,R2-D2,vacuum,human
+Dinner|evening,meal,eat,candlelight,last
+Left-handed|write,right,scissors,Ned Flanders,side
+Balloon|air,helium,party,pop,red
+Disneyland|Mickey Mouse,park,Paris,rides,castle
+Wheelchair|disabled,sit,ramp,Stephen Hawking,push
+Colosseum|Rome,gladiators,arena,Italy,ruins
+Escape room|locked,puzzle,sixty minutes,clues,team
+Circle|round,shape,Lion King,ring,pi
+Greece|islands,Athens,gods,feta,Zorba
+Fear|scared,afraid,phobia,dark,feeling
+Orange|juice,color,fruit,peel,vitamin C
+Religion|Christianity,believe,church,God,Islam
+Haunted house|ghost,scary,Halloween,old,creepy
+Clown|circus,red nose,funny,scary,It
+Deaf|hear,ears,Beethoven,sign language,sound
+Guitar|strings,rock,Jimi Hendrix,instrument,chords
+Sit-up|abs,floor,exercise,stomach,gym
+Hot chocolate|marshmallow,winter,cocoa,drink,milk
+Igloo|ice,Arctic,snow,round,cold
+Wizard|Merlin,Harry Potter,wand,Oz,Gandalf
+Formula One|Hamilton,race,Ferrari,cars,fast
+Ninja|Japan,black,sword,turtle,silent
+Water|drink,wet,ocean,tap,H2O
+Seaweed|sushi,ocean,green,plant,salty
+Ocean|water,Pacific,big,Atlantic,deep
+Touch|hand,feel,screen,finger,Midas
+Angel|wings,heaven,halo,white,guardian
+Crab|sideways,claws,beach,shell,pinch
+Paint|brush,color,wall,Picasso,canvas
+Parachute|jump,plane,fall,open,sky
+Violin|bow,strings,Stradivarius,orchestra,instrument
+Democracy|vote,people,Greece,government,dictator
+Pancake|syrup,flip,flat,breakfast,Nutella
+Necklace|pearl,jewelry,chain,gold,throat
+Marathon|run,42,long,Greece,kilometers
+Referee|whistle,yellow card,game,rules,football
+Iron|clothes,hot,wrinkles,shirt,metal
+Fossil|dinosaur,old,bone,stone,museum
+Forget|remember,memory,mind,lost,name
+Goalkeeper|football,gloves,catch,net,penalty
+Ladder|climb,steps,cat,bad luck,firefighter
+Sheep|wool,lamb,count,sleep,shepherd
+Seat belt|car,safety,click,wear,strap
+Suit|tie,man,wedding,business,elegant
+Journalist|news,interview,newspaper,write,report
+Red carpet|celebrities,dress,photos,Oscar,walk
+Tom Cruise|Mission Impossible,Top Gun,actor,stunts,Scientology
+Sugar|sweet,white,cube,coffee,diabetes
+Roof|house,top,Santa,rain,tiles
+Spring|flowers,season,March,Easter,bounce
+Career|job,work,success,ladder,professional
+Sofa|sit,living room,couch,TV,soft
+Lab|scientist,experiment,test,rats,white coat
+King|crown,queen,throne,lion,ruler
+Map|treasure,Google,find,country,world
+Catch|ball,throw,hands,fish,thief
+Diet|lose weight,eat,healthy,Coke,food
+Souvenir|vacation,magnet,buy,tourist,memory
+Onion|cry,layers,Shrek,cut,rings
+Tulip|Netherlands,flower,spring,bulb,Amsterdam
+Iceland|volcano,Björk,Reykjavik,geysers,cold
+Barcode|scan,lines,product,black,cashier
+High heels|shoes,woman,tall,walk,Cinderella
+Budapest|Hungary,Danube,baths,goulash,Grand Hotel
+Titanic|ship,iceberg,DiCaprio,sink,Jack
+Pie|apple,crust,bake,3.14,slice
+Sandwich|bread,ham,lunch,slices,Subway
+Stamp|letter,post,collect,lick,envelope
+Bee|honey,sting,hive,buzz,flower
+Cleopatra|Egypt,queen,Caesar,snake,Elizabeth Taylor
+Motorcycle|two wheels,Harley-Davidson,helmet,fast,loud
+Writer|book,novel,author,pen,story
+Pajamas|sleep,bed,night,wear,comfortable
+Rhino|horn,big,gray,Africa,skin
+Coffee|morning,caffeine,espresso,Starbucks,bean
+Queen|king,crown,England,chess,Freddie Mercury
+Spy|James Bond,secret,agent,CIA,hidden
+Smoke|fire,cigarette,gray,chimney,lungs
+Game of Thrones|dragon,Jon Snow,winter,series,iron
+Mosquito|bite,blood,itch,summer,buzz
+Tarzan|jungle,Jane,liana,monkey,scream
+Glasses|eyes,see,read,lenses,wear
+Physics|Einstein,Newton,school,gravity,science
+Snowball|throw,winter,fight,round,cold
+Lick|tongue,ice cream,dog,stamp,lollipop
+Cotton candy|fair,pink,sugar,stick,fluffy
+Penalty|eleven,goalkeeper,kick,foul,football
+Gym|muscle,weights,fitness,train,sweat
+Axe|wood,chop,lumberjack,Gimli,The Shining
+Frankenstein|monster,green,scientist,Mary Shelley,bolts
+Fist|hand,punch,bump,close,boxing
+Whale|big,ocean,mammal,Moby Dick,blue
+Sidewalk|street,pedestrian,edge,concrete,road
+Bread|baker,slice,toast,butter,flour
+Pretzel|salt,twisted,German,knot,snack
+Scientist|laboratory,Einstein,research,experiment,white coat
+Snail|slow,shell,slime,garden,French
+Sloth|slow,tree,hang,sleep,lazy
+Song|sing,music,lyrics,radio,melody
+Clap|hands,applause,noise,concert,audience
+Scrabble|letters,words,board game,tiles,points
+Skyscraper|tall,building,New York,floors,window
+Finger|ten,hand,ring,point,nail
+Statue|stone,Liberty,David,sculpture,figure
+Cliff|edge,fall,high,rock,Thelma and Louise
+Time machine|Back to the Future,travel,past,future,DeLorean
+Four-leaf clover|luck,Ireland,green,find,plant
+Vending machine|coins,snacks,buttons,cola,stuck
+Dumbbell|weight,gym,arm,lift,muscle
+Mailman|letter,dog,deliver,package,envelope
+Laundromat|clothes,wash,coins,machines,dirty
+Michael Jackson|moonwalk,pop,Thriller,glove,Billie Jean
+Spaghetti|Italy,pasta,long,Bolognese,sauce
+Storm|lightning,wind,rain,thunder,bad weather
+Snack|chips,between,meals,small,hungry
+Mirror|reflection,glass,Snow White,look,wall
+Valentine's Day|love,February,roses,heart,couple
+Car|drive,wheels,road,garage,vehicle
+Stadium|football,big,fans,concert,match
+GPS|location,car,navigation,satellite,route
+Brazil|carnival,Rio,samba,football,Amazon
+Italy|pizza,Rome,boot,pasta,country
+Carnival|Rio,mask,costume,Venice,February
+Tractor|farm,field,big wheels,slow,farmer
+Ostrich|big,bird,egg,sand,run
+Neighbor|next door,house,noise,live,fence
+Midnight|twelve,Cinderella,clock,New Year,dark
+Lumberjack|tree,axe,shirt,forest,Canada
+Influencer|Instagram,followers,social media,promote,selfie
+Drawer|pull,socks,desk,open,slide
+Portugal|Lisbon,Ronaldo,Spain,cod,country
+Jealousy|envy,girlfriend,cheat,green,feeling
+Bowl|soup,cereal,round,salad,dish
+Swamp|Shrek,mud,wet,crocodile,mosquito
+Hippie|sixties,peace,flowers,Woodstock,long hair
+Skull|head,bone,pirate,Hamlet,poison
+Paparazzi|celebrity,photo,Lady Gaga,camera,chase
+Steering wheel|turn,car,round,hands,driver
+Superhero|cape,Batman,Marvel,powers,save
+Dancer|ballet,move,music,stage,feet
+Witness|see,crime,court,Jehovah,police
+Procrastinate|later,tomorrow,delay,lazy,homework
+Limousine|long,car,rich,celebrity,driver
+Hangover|alcohol,headache,morning,Las Vegas,party
+Headphones|music,ears,listen,wireless,noise
+Credit card|pay,Visa,plastic,money,limit
+Perfume|smell,spray,Paris,bottle,Chanel
+Rabbit|carrot,hop,ears,Easter,bunny
+Smartphone|iPhone,Android,apps,touch,screen
+Costume|Halloween,dress up,superhero,party,wear
+Bermuda Triangle|disappear,ships,mystery,ocean,planes
+Vodka|Russia,alcohol,clear,strong,shot
+Elvis Presley|king,rock and roll,Graceland,hips,Las Vegas
+Artificial intelligence|robot,ChatGPT,computer,smart,machine
+Lift|heavy,up,weights,gym,elevator
+England|London,tea,king,football,country
+Glue|stick,paper,paste,repair,horse
+Princess Diana|Charles,Paris,car accident,William,Wales
+Ruler|measure,straight,line,centimeters,school
+Hair|cut,brush,blonde,long,shampoo
+Lemonade|sour,stand,summer,yellow,drink
+Samurai|Japan,sword,warrior,Tom Cruise,honor
+Surprise|party,unexpected,birthday,egg,present
+Tear|cry,eye,sad,salty,drop
+China|wall,panda,rice,Beijing,dragon
+Whip|Indiana Jones,horse,cream,lion,hit
+Ed Sheeran|singer,redhead,Shape of You,guitar,English
+Office|work,desk,computer,boss,Dwight
+Squirrel|nuts,tree,tail,acorn,climb
+Domino|fall,row,pizza,dots,effect
+Applause|clap,hands,concert,Lady Gaga,end
+Judge|court,hammer,law,guilty,wig
+Waterfall|river,Niagara,down,cliff,wet
+Karaoke|sing,microphone,Japan,lyrics,bar
+Cinema|movie,popcorn,screen,dark,film
+Hermione|Granger,Emma Watson,smart,Ron,books
+Cry|tears,sad,baby,eyes,onion
+Match|fire,light,box,strike,tennis
+Muhammad Ali|boxer,butterfly,bee,ring,champion
+Lie|truth,Pinocchio,down,bed,false
+Lipstick|red,kiss,makeup,mouth,woman
+Fever|hot,sick,temperature,Saturday Night,disco
+Series|episodes,season,Netflix,Friends,watch
+Playing cards|ace,hearts,deck,poker,52
+Sleep|bed,night,dream,eyes,tired
+Leftovers|food,fridge,next day,yesterday,remain
+Luck|clover,lottery,bad,black cat,horseshoe
+Sauna|hot,Finland,naked,sweat,wood
+Trampoline|jump,bounce,garden,children,high
+Ant|small,colony,hill,queen,work
+Bank|money,robbery,account,river,loan
+Sky|blue,clouds,above,Skrillex,fly
+Mannequin|store,clothes,window,plastic,human
+Buy|money,shop,store,pay,sell
+Drummer|sticks,band,Ringo Starr,loud,beat
+Hell|devil,hot,heaven,Dante,fire
+Bow tie|neck,James Bond,tuxedo,knot,elegant
+Future|tomorrow,past,Back to the,predict,time
+Sword|knight,sharp,fight,Excalibur,samurai
+Sausage|meat,grill,hot dog,German,long
+Text|phone,message,write,fingers,SMS
+Lake|water,Loch Ness,swim,fish,Swan
+Chase|run,police,catch,cat and mouse,follow
+Indiana Jones|hat,whip,Harrison Ford,snakes,archaeologist
+Sun|hot,yellow,sky,shine,summer
+Shy|quiet,talk,red,person,confident
+Singer|voice,song,microphone,concert,music
+Toothache|dentist,pain,mouth,cavity,sugar
+Bat|vampire,cave,night,baseball,upside down
+Acrobat|circus,trapeze,flexible,jump,balance
+Darts|board,throw,pub,bullseye,triple 20
+Bald|hair,head,Bruce Willis,shiny,man
+Nose|smell,face,Pinocchio,sneeze,breathe
+Tailor|suit,clothes,sew,measure,Taylor Swift
+Monk|monastery,bald,robe,religion,Tibet
+Ketchup|tomato,red,Heinz,fries,sauce
+Earth|planet,blue,world,live,globe
+Blind|see,eyes,dog,Stevie Wonder,dark
+Secret|tell,nobody,Victoria,know,keep
+Poland|Warsaw,vodka,pierogi,Chopin,Lewandowski
+Smile|mouth,happy,photo,teeth,cheese
+Village|small,city,people,rural,houses
+Grape|wine,bunch,raisin,purple,green
+Niagara Falls|water,Canada,big,barrel,USA
+Plumber|pipes,Mario,water,toilet,leak
+California|Los Angeles,beach,state,surf,Hotel
+Blanket|warm,bed,cover,cold,picnic
+Whisper|quiet,ear,secret,voice,speak
+Hammer|nail,Thor,hit,tool,build
+Shopping cart|supermarket,push,wheels,coin,Mario
+Trophy|win,cup,champion,gold,lift
+Twins|two,same,brother,identical,born
+Pencil|write,eraser,wood,draw,John Wick
+Name|call,first,last,Romeo,what's your
+Search|find,Google,look,lost,police
+Fox|red,sly,tail,chicken,hunt
+Climb|mountain,tree,up,ladder,rope
+Surf|wave,board,beach,internet,California
+Needle|thread,sew,sharp,haystack,injection
+Llama|Peru,spit,wool,alpaca,neck
+Pepper|salt,sneeze,black,spice,grind
+Santa Claus|Christmas,presents,reindeer,red,beard
+Pablo Picasso|painter,Spanish,cubism,Guernica,blue period
+Graduation|hat,university,finish,throw,ceremony
+Bride|wedding,white,dress,groom,woman
+Astronaut|space,moon,NASA,rocket,helmet
+Amusement park|roller coaster,Disneyland,fun,rides,tickets
+Toothbrush|teeth,clean,morning,paste,dentist
+Light bulb|Edison,idea,lamp,change,screw
+Jamaica|Bob Marley,reggae,Usain Bolt,rum,island
+Fur|animal,coat,soft,warm,hair
+Hollywood|movies,sign,Los Angeles,stars,actor
+Mother's Day|flowers,May,mom,card,Sunday
+Painter|brush,canvas,Picasso,wall,art
+Nile|river,Egypt,long,Agatha Christie,crocodile
+Naked|clothes,body,nude,emperor,shower
+Injection|needle,nurse,pain,arm,vaccine
+Raincoat|wet,yellow,weather,waterproof,wear
+Hashtag|symbol,Twitter,number,trend,word
+Unicorn|horn,horse,magic,rainbow,myth
+Cartoon|Tom and Jerry,Disney,drawn,children,animated
+Musician|instrument,play,band,song,concert
+Talent|good at,show,born,skill,gift
+Rap|Eminem,rhyme,hip-hop,fast,words
+Leonardo da Vinci|Mona Lisa,painter,inventor,Italian,code
+Subway|underground,sandwich,city,train,station
+Sweep|broom,floor,dust,clean,chimney
+Sit|chair,down,stand,butt,dog
+Tokyo|Japan,Drift,capital,sushi,Shibuya
+Download|internet,file,computer,save,music
+Insult|rude,say,offend,compliment,stupid
+Pirate|ship,treasure,eye patch,parrot,Caribbean
+Harry Potter|wizard,Hogwarts,scar,Rowling,glasses
+Abraham Lincoln|president,hat,slavery,theater,beard
+Sandcastle|beach,build,bucket,wet,waves
+Screwdriver|tool,turn,vodka,fix,Phillips
+Success|failure,achieve,career,rich,goal
+Istanbul|Turkey,bazaar,Hagia Sophia,Bosphorus,kebab
+Camera|photo,picture,lens,Canon,flash
+Joke|funny,laugh,tell,punchline,April
+Peter Pan|Neverland,fly,Hook,Tinker Bell,grow up
+Tie|neck,suit,knot,businessman,office
+Underwear|Calvin Klein,boxers,panties,Superman,pants
+Superman|Clark Kent,kryptonite,fly,cape,red and blue
+Calendar|days,months,year,date,wall
+Teddy bear|toy,soft,child,Mr. Bean,hug
+Train station|platform,tickets,rails,wait,travel
+Airplane|fly,wings,pilot,travel,sky
+Taste|tongue,food,sweet,sense,flavor
+Pinch|fingers,crab,dream,salt,skin
+Lullaby|baby,sleep,sing,song,night
+Trumpet|brass,jazz,Louis Armstrong,blow,instrument
+Yogurt|milk,Greek,fruit,healthy,spoon
+Hurricane|wind,Florida,strong,Katrina,eye
+Wedding|bride,ring,church,white,cake
+Tug of war|rope,teams,pull,strong,game
+War|soldiers,weapons,peace,Tolstoy,World
+Woodpecker|tree,beak,bird,knock,hole
+Wolf|howl,moon,pack,Red Riding Hood,wild
+White House|president,Washington,Oval Office,USA,home
+Contract|sign,paper,agreement,lawyer,legal
+Firefighter|flames,hose,truck,red,cat
+Austria|Vienna,Mozart,schnitzel,Alps,Schwarzenegger
+Jam|strawberry,jar,toast,traffic,spread
+Barcelona|Gaudí,Messi,Spain,beach,Catalonia
+Pollution|dirty,air,plastic,cars,environment
+Mummy|Egypt,bandages,pyramid,Brendan Fraser,pharaoh
+Voldemort|name,nose,wizard,evil,Horcrux
+Shrek|green,donkey,ogre,Fiona,swamp
+Baker|bread,flour,early,oven,cake
+Pear|fruit,green,shape,apple,tree
+Ice cream|cone,cold,scoop,vanilla,summer
+Gossip|girl,rumor,talk,people,secret
+Diary|secret,write,Bridget Jones,Anne Frank,every day
+Superstition|black cat,thirteen,luck,ladder,believe
+Translate|language,Google,dictionary,English,word
+Write|pen,letter,book,paper,author
+Promise|word,keep,break,swear,pinky
+Corkscrew|wine,bottle,open,twist,spiral
+Remember|forget,memory,past,think,elephant
+Pope|Vatican,Rome,Catholic,white,church
+Snow White|seven dwarfs,apple,mirror,queen,poison
+Radio|music,listen,car,Gaga,station
+Paris|Eiffel Tower,France,love,Louvre,Hilton
+Engineer|build,design,machine,technical,train
+Chess|king,checkmate,board,Queen's Gambit,pawn
+Rome|Colosseum,Italy,Caesar,Pope,empire
+Stone|rock,hard,Rolling,throw,age
+Freckles|face,dots,redhead,sun,nose
+Ship|sea,captain,big,boat,sail
+Hide and seek|count,find,game,children,behind
+Comedian|joke,funny,stand-up,laugh,stage
+Beard|Santa,shave,face,hair,man
+Snowboard|winter,slope,mountain,ride,ski
+Boss|work,manager,office,leader,job
+Push|pull,door,button,shove,forward
+Butt|sit,behind,pants,Kardashian,cheeks
+Tooth|dentist,brush,fairy,white,bite
+Sleeping Beauty|kiss,princess,needle,hundred years,Aurora
+Vegan|meat,animals,milk,plants,diet
+Sell|buy,money,shop,market,customer
+Knot|rope,tie,shoelace,sailor,tangle
+Video game|PlayStation,Mario,controller,play,console
+Crosswalk|street,zebra,pedestrian,white,Beatles
+Babysit|child,parents,evening,watch,teenager
+Argue|fight,couple,disagree,shout,angry
+Homesickness|miss,abroad,family,away,sad
+Television|watch,screen,remote,channel,Netflix
+Cough|cold,sick,throat,syrup,sound
+Drill|hole,wall,dentist,noise,tool
+Great Wall of China|long,Asia,space,Mulan,stone
+Belly button|stomach,hole,piercing,baby,middle
+Toilet paper|roll,wipe,bathroom,white,soft
+Statue of Liberty|New York,torch,green,France,woman
+Tag|run,children,touch,you're it,price
+Cow|milk,moo,farm,beef,grass
+Vienna|Austria,waltz,schnitzel,Mozart,capital
+Walnut|brain,shell,crack,brown,squirrel
+Owl|night,wise,hoot,bird,Harry Potter
+Kettle|water,boil,tea,whistle,hot
+Darth Vader|Star Wars,black,helmet,Luke,father
+Cut|knife,scissors,paper,hair,blood
+Apron|cook,kitchen,wear,chef,dirty
+Broom|witch,sweep,floor,fly,clean
+Hercules|strong,Greek,twelve,Disney,hero
+Hamburger|McDonald's,bun,beef,fast food,patty
+Attack|defend,war,shark,heart,fight
+Beggar|money,street,poor,coins,homeless
+Honeymoon|wedding,travel,couple,after,Maldives
+Sunbathe|beach,tan,lie,skin,summer
+Nelson Mandela|South Africa,prison,president,apartheid,Morgan Freeman
+Halloween|pumpkin,costume,October,trick or treat,scary
+Pineapple|pizza,tropical,SpongeBob,Hawaii,spiky
+Laptop|computer,portable,fold,screen,keyboard
+Rapunzel|hair,tower,long,Tangled,climb
+Delete|remove,file,erase,computer,trash
+Christopher Columbus|America,1492,ship,explorer,India
+Police officer|badge,arrest,donut,gun,uniform
+Pilot|plane,fly,cockpit,captain,airport
+Farm|animals,cow,tractor,field,Orwell
+Turkey|Thanksgiving,country,bird,Istanbul,stuffing
+Flashlight|dark,batteries,camping,hand,beam
+Pull|push,rope,toward,tractor,drag
+Snore|sleep,loud,night,nose,husband
+Flight attendant|plane,serve,chicken or beef,safety,woman
+Gingerbread|Christmas,cookie,man,house,spice
+Spain|Madrid,Barcelona,bullfight,paella,country
+Shopping mall|stores,buy,escalator,clothes,big
+Horse|ride,saddle,gallop,stable,pony
+Best friend|close,trust,buddy,person,forever
+Appointment|doctor,time,date,meet,calendar
+Poet|rhyme,Shakespeare,verse,write,words
+Job interview|work,questions,CV,nervous,suit
+Bow and arrow|Robin Hood,Cupid,shoot,Katniss,target
+Weather|rain,sunny,forecast,app,snow
+Square|four,shape,Times,corners,equal
+Dentist|teeth,drill,cavity,pain,chair
+Olive|oil,Greek,green,martini,pizza
+Palace|king,Buckingham,big,royal,crystal
+Taxi driver|car,yellow,passenger,Uber,De Niro
+The Lion King|Simba,Disney,Hakuna Matata,Africa,Elton John
+Germany|beer,Berlin,sausage,cars,country
+Thunder|lightning,loud,Thor,storm,sound
+Medusa|snakes,hair,stone,Greek,look
+Donate|charity,give,blood,money,help
+Garlic|vampire,smell,breath,clove,bread
+Rock paper scissors|game,hand,three,win,decide
+Bite|teeth,dog,mosquito,apple,vampire
+Magnet|metal,attract,fridge,poles,pull
+Chicken|egg,nugget,road,rooster,farm
+Wi-Fi|password,internet,wireless,router,free
+Caterpillar|leaf,butterfly,crawl,green,hungry
+Sweden|IKEA,Stockholm,ABBA,meatballs,Volvo
+Trojan horse|wood,Greek,hidden,Troy,virus
+Hot air balloon|basket,fly,Cappadocia,fire,eighty days
+Bubble|soap,gum,round,pop,air
+Gloves|hands,winter,fingers,boxing,warm
+Magician|rabbit,hat,trick,wand,illusion
+Uncle|aunt,brother,father,Sam,Ben
+Sunglasses|eyes,dark,summer,Ray-Ban,Matrix
+Diploma|university,paper,finish,graduate,wall
+Climate change|warm,Greta Thunberg,global,CO2,ice
+Mushroom|forest,Mario,poisonous,cap,pizza
+Slide|playground,down,children,water park,PowerPoint
+Nurse|hospital,doctor,injection,white,patient
+Pearl|oyster,necklace,white,Harbor,sea
+Beer|foam,hops,Germany,alcohol,pub
+Puppet|strings,Pinocchio,theater,hand,Muppets
+Dust|clean,vacuum,allergy,dirt,shelf
+Fountain|water,Trevi,coin,youth,square
+Umbrella|rain,open,wet,Mary Poppins,Rihanna
+Groom|wedding,bride,man,suit,marry
+Freezer|ice,cold,food,frozen,below zero
+South Africa|Mandela,Cape Town,Johannesburg,safari,rugby
+Teenager|young,thirteen,school,acne,rebel
+Nail|hammer,finger,wall,polish,hang
+Wing|bird,plane,fly,chicken,angel
+Purple|color,rain,violet,Milka,red and blue
+Hipster|beard,coffee,vintage,glasses,trendy
+Cockroach|kitchen,insect,dirty,disgusting,survive
+Movie|cinema,Hollywood,actor,watch,popcorn
+Hedgehog|spikes,Sonic,roll,ball,animal
+Zodiac sign|Leo,horoscope,birthday,twelve,stars
+Sailor|ship,sea,Popeye,navy,knot
+Cup|tea,coffee,drink,handle,trophy
+Grade|school,teacher,exam,mark,report card
+Heart|love,beat,blood,red,Valentine
+Sunset|evening,romantic,west,red,beach
+Buffet|all you can eat,hotel,plate,food,Phoebe
+Chin|face,double,below,mouth,punch
+Drive|car,wheel,license,road,vehicle
+Zoo|animals,cage,lion,visit,Madagascar
+Grandmother|old,cookies,Red Riding Hood,knit,family
+Blind date|meet,stranger,first,see,love
+Coach|team,sports,train,bus,whistle
+Shelf|books,wall,put,store,board
+Fry|oil,pan,egg,hot,chicken
+Cowboy|horse,hat,Texas,lasso,Wild West
+Operation|surgeon,hospital,anesthesia,cut,scar
+Treehouse|Simpsons,children,branches,build,ladder
+Brake|stop,car,pedal,slow,foot
+Gymnastics|flexible,floor,Simone Biles,balance beam,sport
+Hand|five,fingers,shake,glove,wave
+Mechanic|car,fix,garage,oil,engine
+Swing|playground,back and forth,push,golf,tree
+Recycle|plastic,trash,paper,green,again
+Leonardo DiCaprio|Titanic,actor,Oscar,Inception,Wolf of Wall Street
+Neck|giraffe,head,scarf,throat,vampire
+Tape|sticky,glue,wrap,cassette,roll
+Baseball|bat,home run,pitcher,American,glove
+Chocolate|cocoa,sweet,Swiss,bar,brown
+Swim|water,pool,fish,arms,ocean
+Lamp|light,Aladdin,desk,bulb,genie
+Bow|arrow,Japan,theater,ribbon,bend
+Mother-in-law|wife,husband,parent,marriage,family
+Bridge|river,cross,London,Golden Gate,over
+Dubai|desert,Burj Khalifa,rich,skyscraper,Emirates
+Nemo|fish,find,orange,clown,Dory
+Loneliness|alone,friends,sad,nobody,feeling
+Curse|bad,witch,spell,mummy,swear
+Anger|mad,red,shout,feeling,Inside Out
+Documentary|Attenborough,real,film,facts,nature
+Computer|keyboard,mouse,screen,laptop,program
+Bucket|water,mop,list,carry,ice challenge
+Dwarf|small,Snow White,seven,beard,Gimli
+Zeus|god,lightning,Greek,Olympus,Hercules
+Park|car,trees,bench,space,playground
+Amnesia|forget,memory,head,remember,Bourne
+Plate|food,eat,dish,round,Greek
+Spam|email,junk,unwanted,delete,folder
+Steve Jobs|Apple,iPhone,black turtleneck,founder,computer
+Salmon|pink,river,sushi,smoked,fish
+Stethoscope|doctor,listen,heart,neck,chest
+Joker|Batman,clown,cards,smile,Heath Ledger
+Temperature|hot,cold,degrees,thermometer,Celsius
+Planet|Earth,Mars,round,space,Saturn
+Radiator|heat,warm,winter,wall,room
+Homer Simpson|yellow,donut,bald,Marge,D'oh
+Aquarium|fish,glass,water,shark,tank
+Burn|fire,hot,skin,calories,ashes
+Slippers|feet,home,comfortable,soft,floor
+Lawyer|court,Suits,judge,defend,Saul
+Russia|Moscow,vodka,cold,big,bear
+Ladybug|red,dots,luck,insect,wings
+Knit|wool,needles,grandma,sweater,scarf
+Sweater|wool,warm,knit,grandma,winter
+Psychology|Freud,mind,therapist,couch,behavior
+Trailer|movie,preview,short,coming soon,car
+Hiccup|drink,sound,scare,water,repeat
+Scar|Harry Potter,Lion King,wound,skin,cut
+Teletubbies|Tinky Winky,colorful,children,sun,TV
+Air|breathe,oxygen,wind,invisible,Jordan
+Frida Kahlo|eyebrow,Mexico,painter,self-portrait,flowers
+Vacation|beach,travel,work,summer,relax
+Teach|school,students,class,learn,explain
+Tickle|laugh,feet,armpit,feather,fingers
+Saxophone|jazz,Lisa Simpson,blow,instrument,Careless Whisper
+Heavy|light,weight,lift,metal,elephant
+Icicle|hang,roof,winter,cold,sharp
+Barack Obama|president,yes we can,Michelle,USA,2008
+Grandfather|old,clock,family,gray hair,cane
+Egypt|pyramids,pharaoh,Cairo,Nile,mummy
+Cookie|chocolate chip,bake,jar,milk,monster
+Champagne|New Year,bubbles,France,cork,toast
+Squeeze|lemon,juice,press,hard,orange
+Steak|beef,medium,rare,grill,knife
+Kitchen|cook,room,fridge,food,oven
+Medal|gold,silver,bronze,win,neck
+Island|water,palm tree,Hawaii,Robinson Crusoe,around
+Toy|Story,children,play,store,doll
+Coconut|milk,palm tree,hard,island,brown
+Century|hundred,years,twenty-first,time,long
+Marie Curie|radioactivity,Polish,Nobel,scientist,radium
+Michelangelo|David,Sistine Chapel,sculptor,ninja turtle,Italian
+Supermarket|food,buy,shopping cart,cashier,Tesco
+Honesty|truth,lie,person,policy,open
+Library|books,quiet,borrow,read,shelves
+Boxing|ring,gloves,punch,Rocky,knockout
+Cannon|ball,ship,pirate,shoot,war
+Shield|protect,sword,Captain America,knight,round
+Prince|charming,king,frog,son,purple rain
+Cheerleader|pom-poms,team,jump,shout,high school
+Popcorn|movie,cinema,butter,microwave,snack
+Goal|net,score,football,shoot,aim
+Camouflage|army,hide,green,chameleon,pattern
+Market|fresh,vegetables,sell,stock,flea
+Hippo|water,big,Africa,gray,mouth
+Hawaii|island,flowers,volcano,pizza,surf
+Weekend|Saturday,Sunday,free,Friday,party
+Uniform|school,police,wear,same,soldier
+Theater|stage,play,actor,curtain,Broadway
+Restaurant|eat,waiter,menu,food,table
+Hunt|animal,gun,forest,deer,witch
+Whistle|lips,sound,referee,blow,train
+Basketball|Michael Jordan,hoop,tall,NBA,dribble
+Star|sky,night,wars,twinkle,famous
+Melt|ice,snowman,hot,cheese,liquid
+Actor|movie,play,Hollywood,role,Oscar
+Mistake|wrong,error,learn,correct,oops
+Salsa|dance,Latin,sauce,spicy,Cuba
+Homework|school,teacher,evening,do,dog ate it
+Airport|plane,fly,passport,security,luggage
+Barber|beard,shave,men,Seville,scissors
+Vase|flowers,water,glass,break,Ming
+Mud|dirt,wet,pig,brown,wrestling
+Internet|web,Wi-Fi,online,Google,surf
+Gandalf|wizard,Lord of the Rings,pass,beard,gray
+Coffin|dead,vampire,funeral,wood,bury
+Bedroom|sleep,night,house,pillow,wardrobe
+Tennis|racket,Federer,Wimbledon,net,yellow ball
+Ride|horse,bike,sit,saddle,roller coaster
+Scratch|itch,nails,cat,back,mosquito
+Shovel|dig,snow,dirt,garden,tool
+Ice hockey|puck,stick,Canada,skates,goalie
+Diamond|ring,expensive,Rihanna,girl's best friend,hard
+Tomato|red,ketchup,fruit,vegetable,sauce
+Rose|red,thorns,Valentine,flower,Titanic
+Submarine|yellow,underwater,Beatles,ship,periscope
+Flip-flops|beach,summer,feet,toes,rubber
+Table|legs,eat,chair,wood,dinner
+Door|open,knock,handle,enter,close
+France|Paris,baguette,Eiffel Tower,wine,country
+Lips|kiss,mouth,red,read,Botox
+Boxer|ring,gloves,punch,Ali,dog
+Eyelash|mascara,wish,long,blink,hair
+Sponge|Bob,wash,yellow,dishes,absorb
+Prison|criminal,bars,cell,Monopoly,break
+Elevator|up,floors,button,stairs,stuck
+Cloud|sky,white,rain,fluffy,storage
+Soup|spoon,bowl,hot,liquid,chicken
+Letter|write,alphabet,envelope,send,A
+Lasagna|Garfield,layers,Italian,pasta,cheese
+Graffiti|spray,wall,Banksy,illegal,street
+Comic book|Marvel,pictures,superhero,speech bubble,read
+Rock and roll|Elvis,music,guitar,fifties,stones
+Japan|sushi,Tokyo,anime,samurai,island
+Jazz|New Orleans,saxophone,music,improvise,La La Land
+Mars|red,planet,chocolate,Rover,Musk
+Count|numbers,one two three,Dracula,sheep,math
+Argentina|Messi,tango,Buenos Aires,steak,Maradona
+Ireland|green,Guinness,leprechaun,Dublin,St. Patrick
+Wink|one eye,close,flirt,face,emoji
+New York|big apple,Statue of Liberty,Manhattan,taxi,Broadway
+Pizza|Italy,cheese,slice,pepperoni,round
+Friends|Ross,buddies,Central Perk,series,Rachel
+Koala|Australia,eucalyptus,tree,sleep,cute
+Rocket|space,NASA,moon,launch,Elon Musk
+Winter|cold,snow,season,Christmas,December
+Little Red Riding Hood|wolf,grandmother,basket,forest,fairy tale
+Lifeguard|beach,rescue,Baywatch,swim,pool
+Bartender|drinks,cocktail,pour,alcohol,counter
+Noise|loud,sound,silence,neighbor,hear
+Salad|lettuce,healthy,green,dressing,Caesar
+Devil|hell,red,horns,Prada,Satan
+Hourglass|sand,time,turn,shape,Prince of Persia
+Cake|birthday,candles,sweet,slice,bake
+Fireplace|warm,wood,chimney,burn,cozy
+Cold|hot,sneeze,winter,nose,sick
+Golf|hole,Tiger Woods,club,grass,Volkswagen
+Boredom|nothing,yawn,interesting,class,feeling
+Funeral|death,coffin,four,black,sad
+Sushi|Japan,raw,fish,rice,chopsticks
+Prague|Czech,beer,Charles Bridge,capital,Kafka
+Karma|what goes around,Buddhism,good,revenge,bad
+Frisbee|throw,dog,disc,park,catch
+Clock|time,wall,tick,hands,hour
+History|past,school,subject,dates,museum
+Pig|bacon,oink,mud,pink,ham
+Lighter|fire,cigarette,gas,flame,heavy
+Slip|banana,ice,wet floor,fall,slide
+Black hole|space,suck,light,gravity,Interstellar
+Jacket|wear,leather,zipper,cold,outside
+Mother|father,parent,child,woman,birth
+Shave|beard,razor,legs,face,foam
+Tea|English,bag,hot,five o'clock,cup
+Taxi|yellow,driver,pay,Uber,car
+Cucumber|green,pickle,salad,eyes,long
+Gladiator|Rome,arena,fight,lion,Russell Crowe
+Europe|continent,Union,Brussels,Final Countdown,France
+Pharmacy|medicine,pills,cross,prescription,buy
+Mattress|bed,sleep,springs,soft,lie
+Scissors|cut,paper,rock,sharp,hair
+Frog|green,jump,prince,pond,croak
+Hulk|green,angry,big,Marvel,smash
+Murder|kill,detective,Agatha Christie,crime,knife
+Mask|face,Zorro,carnival,COVID,wear
+Winnie the Pooh|honey,bear,Piglet,Tigger,yellow
+Flower|rose,garden,smell,bouquet,petals
+Don Quixote|windmill,Spain,Sancho Panza,Cervantes,knight
+Toothpaste|tube,mint,brush,white,clean
+Panda|bamboo,black and white,China,cute,eyes
+Tiger|stripes,orange,cat,jungle,Asia
+Microscope|small,bacteria,science,lens,see
+Ticklish|laugh,feet,touch,feather,armpit
+Sand|beach,desert,castle,hourglass,camel
+Campsite|tent,fire,sleep,nature,caravan
+Childhood|kid,young,toys,memories,adult
+Knock|door,hand,who's there,hit,enter
+Politician|election,lie,parliament,party,government
+Coin|money,metal,flip,heads,tails
+Garbage|trash,throw,smell,truck,waste
+Swimming pool|water,chlorine,diving,blue,lifeguard
+Bean|green,Mr.,burrito,coffee,gas
+Traffic cone|orange,road,shape,construction,white
+Albert Einstein|relativity,E=mc²,genius,physicist,tongue
+Princess|Disney,castle,king's daughter,tiara,dress
+Ferry|boat,cars,island,transport,cross
+Kidnapping|ransom,child,Taken,crime,van
+Medicine|sick,doctor,pharmacy,pills,cure
+Chameleon|color,change,tongue,hide,lizard
+Binoculars|two eyes,far,birds,see,look
+Bell|ring,church,Tinker,school,sound
+Knee|leg,bend,propose,joint,skateboard
+Copy|paste,paper,same,machine,cheat
+Father|mother,parent,Darth Vader,man,child
+Honey|bee,sweet,sticky,Pooh,jar
+Clumsy|drop,fall,break,awkward,Mr. Bean
+Goldfish|bowl,memory,three seconds,tank,pet
+Breakup|relationship,end,cry,ice cream,ex
+Texas|cowboy,big,Dallas,oil,chainsaw
+Bar|drink,alcohol,chocolate,stool,beer
+Autograph|celebrity,sign,fan,pen,name
+Board game|dice,Monopoly,play,table,evening
+Wake up|alarm,morning,eyes,sleep,bed
+Rubik's Cube|colors,turn,Hungarian,solve,puzzle
+Toe|foot,five,nail,small,stub
+Windmill|Netherlands,Don Quixote,turn,flour,blades
+Donut|hole,Homer Simpson,round,police,glazed
+Tourist|travel,camera,visit,map,hotel
+Red card|referee,football,foul,send off,yellow
+Fence|garden,neighbor,wood,paint,jump
+Origami|paper,Japan,fold,crane,art
+Telescope|stars,Galileo,far,see,Hubble
+School|teacher,learn,class,students,bus
+Cuba|cigars,Havana,Castro,rum,old cars
+Subtitles|movie,read,bottom,foreign,language
+Death|die,end,grave,scythe,funeral
+Age|old,birthday,number,years,Stone
+Bathroom|toilet,shower,wash,sink,mirror
+Build|house,Lego,bricks,construct,make
+Mount Everest|highest,climb,Nepal,snow,Himalayas
+Finland|sauna,Nokia,Helsinki,Santa,lakes
+Bus stop|wait,sign,street,passenger,bench
+Archery|bow,arrow,Robin Hood,target,Legolas
+Tower|high,Eiffel,Rapunzel,London,Pisa
+Propose|ring,marry,knee,yes,engagement
+Romeo and Juliet|Shakespeare,love,balcony,Verona,poison
+Angelina Jolie|actress,Lara Croft,lips,Brad Pitt,Maleficent
+Muscle|strong,gym,biceps,Popeye,flex
+Soldier|army,war,gun,uniform,fight
+Spinach|Popeye,green,iron,leaves,strong
+Volleyball|net,beach,hands,team,serve
+Imagination|John Lennon,SpongeBob,brain,creative,fantasy
+Toilet|bathroom,flush,sit,paper,pee
+Flood|water,Noah,rain,river,too much
+Fan|air,cool,blow,football,summer
+Surrender|white flag,war,give up,hands,lose
+Lollipop|stick,lick,candy,round,sweet
+Museum|art,exhibition,Louvre,old,paintings
+Stir|spoon,soup,mix,coffee,circle
+Silence|quiet,noise,Lambs,golden,sound
+Pink|color,Barbie,girl,panther,flamingo
+Sherlock Holmes|detective,Watson,London,pipe,Baker Street
+Hobby|free time,like,collect,interest,activity
+Zorro|mask,sword,letter,black,Banderas
+Figure skating|ice,dance,jump,dress,music
+Canada|maple,hockey,moose,cold,country
+Walk|legs,slow,dog,feet,run
+Hate|love,feeling,dislike,strong,enemy
+Omelette|egg,breakfast,pan,cheese,flip
+Stress|work,exam,relax,pressure,burnout
+Africa|lion,continent,safari,hot,Toto
+Camel|desert,hump,sand,water,ride
+Philosophy|Plato,think,Socrates,wisdom,Greek
+Shoes|feet,Nike,laces,walk,pair
+Courage|brave,lion,hero,fear,Wizard of Oz
+Jungle|trees,Tarzan,tropical,Mowgli,monkey
+Iceberg|Titanic,ocean,lettuce,tip,cold
+Cinnamon|spice,brown,roll,Christmas,stick
+Capital|city,country,Paris,letter,main
+Switzerland|chocolate,Alps,watches,banks,cheese
+Truth|lie,honest,dare,real,fact
+Wait|line,patient,time,bus stop,hold on
+Washing machine|clothes,laundry,spin,dirty,detergent
+Beaver|dam,teeth,wood,tail,river
+Joy|happy,smile,Inside Out,feeling,sadness
+Happiness|smile,sad,money,feeling,joy
+Offside|football,line,flag,rule,defender
+Drone|fly,camera,propeller,remote,war
+Language|speak,English,Duolingo,learn,country
+Dive|water,deep,jump,scuba,head first
+Hotel|room,sleep,reception,stars,vacation
+Billiards|cue,balls,table,pocket,eight
+DJ|music,club,party,headphones,mix
+Paw|dog,cat,foot,Patrol,animal
+Spicy|hot,chili,Mexican,mouth,curry
+Pillow|head,sleep,soft,feathers,fight
+Hanger|clothes,wardrobe,shirt,hook,wire
+Batman|Robin,Gotham,Joker,black,Bruce Wayne
+Flamingo|pink,one leg,bird,long,stand
+Magazine|read,Vogue,pages,fashion,weekly
+Garden|flowers,plants,grass,Eden,grow
+Electricity|power,light,Tesla,shock,plug
+Passport|travel,border,photo,document,airport
+Carrot|orange,rabbit,eyes,vegetable,snowman
+Idea|light bulb,think,brain,good,creative
+Potato|fries,chips,mash,peel,Ireland
+Butterfly|wings,caterpillar,colorful,stomach,insect
+Gas station|car,fuel,pump,fill,Shell
+Revolution|French,Che Guevara,people,change,guillotine
+William Shakespeare|Hamlet,Romeo,writer,theater,English
+Remote control|TV,channel,buttons,sofa,batteries
+Desert|sand,camel,hot,dry,Sahara
+Silver|second,metal,gray,spoon,werewolf
+Bomb|explode,wire,atom,red,tick
+Microwave|heat,food,fast,popcorn,kitchen
+Interrupt|talk,stop,someone,middle,rude
+San Francisco|Golden Gate,hills,California,Alcatraz,tram
+University|student,degree,study,Harvard,professor
+Farmer|cow,field,tractor,vegetables,Old MacDonald
+Captain|ship,Jack Sparrow,team,Hook,leader
+Blood|red,vampire,vein,donate,cut
+Netherlands|tulips,Amsterdam,windmill,cheese,orange
+Sing|song,voice,shower,karaoke,music
+Spider-Man|Peter Parker,web,red,climb,bite
+Football|goal,team,Messi,kick,World Cup
+Julius Caesar|Rome,Brutus,salad,Cleopatra,dictator
+Celebrate|party,birthday,champagne,happy,victory
+Freddie Mercury|Queen,mustache,singer,Bohemian Rhapsody,Live Aid
+Trust|believe,friend,rely,honest,fall
+Zipper|pants,jacket,close,stuck,teeth
+Thumb|up,finger,suck,like,short
+Geography|maps,countries,school,subject,capitals
+Marry|wedding,ring,husband,wife,church
+Mexico|taco,tequila,sombrero,cactus,Frida Kahlo
+Fishing rod|water,hook,worm,catch,lake
+Patience|wait,calm,time,virtue,lose
+Circus|clown,tent,acrobat,elephant,lion
+Wine|grapes,red,white,bottle,alcohol
+Coral reef|ocean,fish,colorful,Australia,dive
+Fire truck|red,siren,water,ladder,emergency
+Backpack|school,carry,hiking,shoulders,travel
+Wave|ocean,surf,hand,hello,water
+Sunburn|red,skin,beach,cream,pain
+Chemistry|Breaking Bad,elements,school,lab,Marie Curie
+Sleeping bag|camping,tent,night,warm,zipper
+Drink|water,glass,thirsty,liquid,beer
+Croissant|France,butter,breakfast,crescent,pastry
+Lottery|numbers,win,ticket,luck,million
+Bungee jumping|rope,bridge,adrenaline,fall,legs
+Optimist|positive,glass,half full,hope,person
+Scuba diving|underwater,oxygen,tank,fish,mask
+Vote|election,president,ballot,democracy,choose
+Nostalgia|past,childhood,remember,old,feeling
+Repair|broken,fix,mechanic,tool,again
+Pay|money,bill,cash,credit card,restaurant
+Protest|street,sign,march,against,crowd
+Wrinkle|old,skin,face,Botox,iron
+Orphan|parents,Oliver Twist,child,adopt,Annie
+Virus|sick,computer,flu,corona,infection
+Cap|baseball,head,sun,wear,backwards
+Bowling|pins,strike,ball,shoes,alley
+Stomach|food,digest,hungry,ache,butterflies
+Cherry|red,pair,pit,cake,top
+Leaf|tree,green,autumn,fall,maple
+Brad Pitt|actor,Angelina Jolie,Fight Club,Troy,Ocean's Eleven
+Babysitter|child,evening,parents,watch,teenager
+Fairy tale|once upon a time,Grimm,princess,children,happily ever after
+Hot dog|sausage,bun,mustard,ketchup,stadium
+Black Friday|sale,shopping,discount,November,cheap
+Millionaire|money,rich,quiz,Slumdog,lottery
+YouTube|videos,watch,subscribe,channel,play
+Snowflake|six,winter,unique,cold,white
+Wood|tree,Pinocchio,fire,table,forest
+Dice|six,roll,dots,cube,game
+Dream|sleep,night,Martin Luther King,nightmare,imagine
+Mahatma Gandhi|India,peace,bald,glasses,hunger strike
+Braces|teeth,teenager,metal,straight,wires
+Shoelace|tie,knot,sneakers,bow,trip
+Sunrise|morning,early,east,sky,beginning
+Blackboard|chalk,teacher,write,school,classroom
+Curtain|window,theater,close,fabric,stage
+Boots|winter,cowboy,feet,Puss,high
+Alphabet|letters,ABC,26,A to Z,Greek
+Lasso|cowboy,rope,horse,Wonder Woman,catch
+Curry|India,spicy,yellow,chicken,rice
+Vineyard|grapes,wine,Tuscany,harvest,rows
+Debt|money,owe,loan,bank,pay back
+Tent|camping,sleep,circus,outside,festival
+Rainbow|colors,seven,gold,unicorn,arc
+Whiskey|Scotland,Jack Daniel's,alcohol,barrel,ice
+Lighthouse|sea,ship,night,tower,signal
+Break|glass,destroy,leg,pieces,pause
+Rope|climb,tie,jump,pull,cowboy
+Parking lot|car,space,ticket,supermarket,full
+Zombie|dead,brains,walk,apocalypse,slow
+Facebook|Zuckerberg,friends,like,social,blue
+Vincent van Gogh|ear,painter,sunflowers,Starry Night,Dutch
+Selfie|photo,phone,yourself,stick,front camera
+Bagpipes|Scotland,kilt,blow,instrument,air
+Postcard|vacation,picture,send,write,stamp
+Dragon|fire,wings,fly,Game of Thrones,knight
+Skunk|smell,spray,stripe,black and white,stink
+Vaccine|injection,COVID,virus,arm,Pfizer
+Tongue|taste,mouth,lick,twister,kiss
+Muffin|cupcake,blueberry,bake,top,breakfast
+Cat|meow,kitten,purr,mouse,whiskers
+Moon|night,Armstrong,full,cheese,werewolf
+Headache|pain,aspirin,hangover,brain,migraine
+Johnny Depp|Jack Sparrow,actor,pirate,Amber Heard,scissorhands
+Fireworks|sky,New Year,loud,colorful,Katy Perry
+Spoon|soup,eat,fork,stir,yogurt
+Eat|food,mouth,hungry,chew,lunch
+Horoscope|stars,zodiac,Leo,future,magazine
+Mustache|Mario,lip,shave,hair,Movember
+Harp|angel,strings,instrument,big,fingers
+Sticky|glue,honey,tape,gum,fingers
+Push-up|arms,floor,exercise,chest,gym
+Compliment|nice,say,beautiful,insult,praise
+Raccoon|trash,mask,eyes,steal,tail
+Netflix|series,watch,chill,movies,red
+Invite|party,guest,wedding,come,card
+Compass|north,needle,direction,magnetic,lost
+Waltz|Vienna,dance,three,Strauss,ball
+Seed|plant,grow,small,watermelon,ground
+Tornado|wind,spin,Dorothy,destroy,funnel
+Massage|back,relax,hands,oil,Thai
+Swallow|throat,pill,eat,bird,gulp
+Vomit|sick,throw up,stomach,drunk,toilet
+Ski|snow,mountain,winter,poles,slope
+Bicycle|two wheels,pedal,ride,helmet,chain
+Cheese|milk,mouse,Swiss,cheddar,holes
+World Cup|football,four years,trophy,countries,FIFA
+Freeze|ice,cold,water,stop,winter
+Queen Elizabeth II|England,crown,corgi,Charles,hats
+Meeting|work,Zoom,talk,colleagues,room
+Memory|remember,brain,past,elephant,computer
+Jeans|blue,Levi's,denim,pants,pocket
+Criminal|thief,prison,illegal,police,bad
+Gun|shoot,bullet,weapon,police,Roses
+Baby|small,diaper,cry,born,Justin Bieber
+Hypnotize|sleep,watch,eyes,control,swing
+Napoleon|short,French,emperor,Waterloo,hat
+Danube|river,Budapest,Vienna,blue,waltz
+Penguin|Antarctica,ice,bird,black and white,waddle
+Charles Darwin|evolution,species,monkey,Galápagos,beard
+Exam|test,study,school,cheat,pass
+Beethoven|deaf,composer,Für Elise,Ninth,piano
+Real estate agent|house,sell,apartment,rent,commission
+Nightclub|dance,DJ,music,party,bouncer
+Stand|up,feet,sit,legs,line
+Stonehenge|rocks,England,circle,ancient,druids
+Pack|suitcase,travel,clothes,wolf,vacation
+Peacock|feathers,tail,colorful,male,bird
+Target|aim,arrow,hit,circle,shoot
+Dog|bark,puppy,pet,leash,bone
+Shower|water,wash,bathroom,sing,wet
+Soap|wash,hands,bubbles,clean,slippery
+Tattoo|ink,needle,skin,permanent,sailor
+Flea|dog,jump,market,itch,tiny
+Charlie Chaplin|silent movies,mustache,hat,cane,Modern Times
+Pimple|teenager,face,squeeze,red,acne
+Deadline|late,finish,project,date,time
+Row|boat,paddle,river,oars,water
+Factory|workers,machines,chocolate,produce,Willy Wonka
+Rumor|gossip,true,spread,people,hear
+Marshmallow|campfire,white,soft,roast,hot chocolate
+Yoda|green,Star Wars,Jedi,small,backwards
+Galaxy|Milky Way,stars,space,Samsung,guardians
+Dinosaur|extinct,T-Rex,Jurassic Park,big,fossil
+Scooter|electric,ride,city,two wheels,Vespa
+Vinyl record|music,round,black,old,needle
+Swear word|bad,rude,say,bleep,F
+Ear|listen,Van Gogh,two,music,head
+Google|search,internet,find,browser,information
+Barista|coffee,Starbucks,espresso,milk,name
+Knight|armor,horse,sword,castle,round table
+Sequel|second,movie,continue,part two,next
+Snowman|carrot,Olaf,winter,melt,Frosty
+Court|judge,law,tennis,trial,jury
+Tree|leaves,wood,forest,Christmas,trunk
+Comb|hair,teeth,brush,plastic,style
+Pumpkin|Halloween,orange,carve,Cinderella,pie
+Receipt|store,paper,pay,proof,cashier
+Cheetah|fast,spots,run,cat,Africa
+Save|money,rescue,file,bank,keep
+Sigmund Freud|psychology,dreams,Vienna,couch,mother
+Berlin|wall,Germany,Brandenburg,capital,techno
+City|big,village,buildings,New York,people
+Church|God,Sunday,priest,cross,wedding
+Lock|key,door,close,safe,pick
+TikTok|dance,short,videos,China,app
+Super Mario|plumber,mustache,Nintendo,Luigi,mushroom
+North Pole|Santa,cold,ice,Arctic,compass
+The Lord of the Rings|Frodo,hobbit,Tolkien,Gollum,Mordor
+Chewing gum|bubble,mint,sticky,shoe,breath
+Tax|money,state,pay,government,income
+Dictionary|words,meaning,language,alphabetical,book
+Hopscotch|chalk,jump,squares,children,one leg
+Playground|children,slide,swing,sand,school
+Thief|steal,robber,mask,night,police
+Window|glass,look,open,house,Microsoft
+Money|cash,bank,rich,buy,Abba
+Sled|snow,Santa,winter,hill,dogs
+Keyboard|type,letters,computer,piano,QWERTY
+Button|shirt,press,sew,round,elevator
+Terminator|Schwarzenegger,robot,I'll be back,future,Skynet
+Australia|kangaroo,Sydney,koala,far,continent
+Gravity|Newton,apple,fall,Sandra Bullock,down
+Sew|needle,thread,button,machine,clothes
+Fingerprint|unique,police,phone,crime,identify
+Detective|Sherlock Holmes,clues,crime,solve,magnifying glass
+Boil|water,hot,egg,bubbles,100 degrees
+Worm|dirt,apple,bird,fishing,wriggle
+Lemon|sour,yellow,juice,fruit,tea
+Fork|eat,spoon,knife,Italian,prongs
+Yo-yo|string,up and down,toy,spin,effect
+Blink|eye,close,fast,180,wink
+Kite|wind,fly,string,sky,Mary Poppins
+Solar eclipse|moon,dark,glasses,cover,rare
+Werewolf|full moon,hair,Jacob,howl,silver
+Traffic jam|cars,wait,road,rush hour,horn
+Lego|bricks,Denmark,build,step,plastic
+Sandals|summer,feet,open,socks,toes
+Nun|church,Sister Act,convent,woman,black
+Kangaroo|Australia,jump,pouch,boxing,joey
+Echo|sound,repeat,mountain,cave,voice
+Bake|oven,cake,bread,cookies,flour
+Musical|Grease,sing,theater,Broadway,dance
+Hammock|trees,lie,swing,garden,relax
+Fairy|Tinker Bell,wings,tooth,small,wand
+Amsterdam|canals,bikes,Netherlands,coffee shop,red light
+Hit|punch,strike,ball,hurt,song
+Zebra|stripes,black and white,horse,Africa,crossing
+Maze|lost,exit,labyrinth,Minotaur,way
+Biology|animals,plants,school,cells,life
+Jellyfish|sting,sea,transparent,tentacles,float
+Mermaid|Ariel,fish,sea,tail,half
+Volcano|lava,erupt,Vesuvius,mountain,hot
+Chimney|Santa,smoke,roof,house,brick
+Brother|sister,sibling,boy,parents,family
+Tofu|soy,vegan,white,Asia,meat
+God|heaven,Morgan Freeman,pray,church,create
+Sister|brother,sibling,girl,parents,nun
+Fold|paper,origami,clothes,shirt,bend
+Hair dryer|hot,blow,wet,bathroom,noise
+Campfire|marshmallow,guitar,wood,night,tent
+Model|catwalk,fashion,beautiful,photo,thin
+Charger|battery,phone,cable,plug,power
+Pray|God,church,hands,knees,amen
+Conductor|orchestra,stick,train,ticket,music
+Simba|lion,king,Pumbaa,cub,Mufasa
+Magic trick|rabbit,cards,Houdini,illusion,secret
+Invisible|see,Harry Potter,cloak,man,ghost
+Dress|woman,wear,Cinderella,wedding,long
+Seal|ice,clap,flippers,swim,circus
+Piano|keys,black and white,Mozart,instrument,play
+Trash can|garbage,throw,recycling,stinks,full
+Friendship|buddy,bracelet,person,trust,together
+Dig|hole,shovel,dirt,dog,treasure
+Sarcasm|Chandler,opposite,mean,irony,humor
+Accent|speak,foreign,British,pronounce,French
+Carpenter|wood,furniture,saw,Jesus,build
+Parade|street,march,music,crowd,pride
+Instagram|photos,followers,story,filter,influencer
+New Year's Eve|fireworks,champagne,midnight,December,countdown
+Pour|water,glass,bottle,liquid,rain
+Faint|blood,fall,unconscious,dizzy,collapse
+Skirt|wear,woman,short,Scottish,legs
+Flirt|wink,attract,bar,date,Tinder
+Saturn|rings,planet,gas,sixth,space
+Goat|beard,cheese,horns,mountain,climb
+Elephant|trunk,big,tusks,gray,memory
+Giraffe|neck,tall,long,leaves,Africa
+Learn|school,study,new,teacher,knowledge
+Director|movie,action,Spielberg,film,chair
+Anchor|ship,heavy,sailor,metal,tattoo
+Watermelon|big,red,seeds,summer,green
+Hat|head,wear,cowboy,magician,rabbit
+Think|brain,mind,idea,Rodin,thoughts
+Knife|cut,sharp,fork,chef,blade
+Revenge|pay back,sweet,cold,Monte Cristo,angry
+Doormat|welcome,shoes,wipe,entrance,dirty
+Neil Armstrong|moon,first,step,astronaut,Apollo
+Pikachu|Pokémon,yellow,lightning,Japan,Ash
+Squid Game|Korea,series,red light,doll,money
+Dracula|vampire,Transylvania,blood,count,garlic
+Lungs|breathe,air,smoke,two,chest
+Lightning|thunder,flash,Zeus,storm,Harry Potter
+Flute|blow,magic,instrument,Mozart,holes
+Lunch|noon,meal,middle,break,box
+Mouth|eat,talk,lips,open,teeth
+Ash|fire,gray,volcano,cigarette,Cinderella
+Avocado|toast,green,guacamole,pit,millennial
+Balcony|apartment,Romeo and Juliet,outside,railing,stand
+Palm tree|coconut,beach,tropical,Dubai,island
+Envelope|letter,stamp,Oscar,paper,send
+Convertible|car,roof,open,wind,summer
+Lion|king,mane,roar,Africa,Simba
+Calculator|math,numbers,plus,add,count
+Trap|mouse,catch,cheese,Home Alone,fall
+Truck|big,cargo,road,driver,heavy
+Puzzle|pieces,picture,jigsaw,solve,thousand
+Yesterday|Beatles,today,past,before,tomorrow
+Taco|Mexico,shell,Tuesday,meat,salsa
+Friday|weekend,thirteenth,Robinson Crusoe,black,five
+Thailand|Bangkok,beach,massage,Phuket,elephants
+Candle|wax,light,birthday,flame,blow
+Jump|high,rope,up,kangaroo,trampoline
+Peanut|butter,allergy,elephant,shell,snack
+Equator|middle,Earth,line,hot,hemisphere
+DNA|genes,double helix,crime,cells,parents
+Cinderella|shoe,midnight,pumpkin,stepmother,ball
+Mayor|city,leader,town hall,elected,politician
+Microphone|sing,voice,speak,stage,karaoke
+Oven|bake,hot,kitchen,cake,cook
+Bouquet|flowers,bride,throw,vase,roses
+Pill|swallow,medicine,headache,Matrix,small
+Ring|finger,wedding,gold,Frodo,phone`)};
+const DECKS=6,SIZE=ALL.hu.length/DECKS;
+const BYW={hu:new Map(ALL.hu.map(c=>[c.w,c])),en:new Map(ALL.en.map(c=>[c.w,c]))};
+const SECS=[30,60,90,120];
+const TX={
+hu:{name:'Magyar',times:['30 mp','1 perc','1:30','2 perc'],names:['Kékek','Rózsaszínek','Narancsok','Türkizek'],
+  label:{ok:'Kitalálva',pass:'Passz −1',tabu:'Tabu −1',out:'Lejárt 0',skip:'Volt már 0'},
+  deck:'Pakli',teams:'Csapatok',add:'+ Új csapat',start:'Játék indítása',turn:'Most jön',
+  rules:'Magyarázd el a felső szót úgy, hogy se azt, se az alatta lévő ötöt nem mondod ki. Kitalált szó: +1 pont. Passz és kimondott tiltott szó: −1 pont. Volt már: 0 pont, ha nemrég szerepelt a szó.',
+  hand:'Add a telefont annak, aki magyaráz. Az ellenfél figyelje a tiltott szavakat.',
+  score:'Állás',finish:'Játék vége',round:'Kör indítása',paused:'Szünet',resume:'Folytatás',endnow:'Kör befejezése',
+  pass:'Passz',skip:'Volt már',ok:'Következő',n1:'kitalálva',n2:'passz',n3:'pont',
+  hint:'Koppints a szóra, ha látni szeretnéd a kártyáját, vagy a színes gombra, ha javítanád az eredményt.',
+  savep:'Pontok mentése',final:'Végeredmény',cont:'Folytatjuk a játékot',again:'Új játék',close:'Bezárás',
+  langs:'Nyelv',pauseB:'Szünet',card:'Kártya',soundOn:'Hang: be',soundOff:'Hang: ki',win:'Győztes csapat',tie:'Döntetlen!',and:' és ',
+  deckN:n=>n+'. pakli',left:(d,n)=>d+'. pakli: '+(n===SIZE?'mind a '+SIZE+' szó hátravan':n?SIZE+' szóból még '+n+' van hátra':'minden szó sorra került, újrakeverem'),
+  leftS:(d,n)=>d+'. pakli, még '+n+' szó',teamN:n=>n+'. csapat neve',del:n=>n+' törlése',sofar:n=>n+' eddig',over:n=>n+': vége a körnek!',cardOf:w=>w+' kártyája',edit:'módosítás'},
+en:{name:'English',times:['30 sec','1 min','1:30','2 min'],names:['Blues','Pinks','Oranges','Teals'],
+  label:{ok:'Correct',pass:'Pass −1',tabu:'Taboo −1',out:'Time up 0',skip:'Seen it 0'},
+  deck:'Deck',teams:'Teams',add:'+ Add team',start:'Start game',turn:'Next up',
+  rules:'Explain the top word without saying it or any of the five words below it. Correct guess: +1 point. Pass or a forbidden word said: −1 point. Seen it: 0 points, for a word that came up recently.',
+  hand:'Hand the phone to the player who explains. The other team watches for forbidden words.',
+  score:'Score',finish:'End game',round:'Start round',paused:'Paused',resume:'Resume',endnow:'End round',
+  pass:'Pass',skip:'Seen it',ok:'Next',n1:'correct',n2:'passed',n3:'points',
+  hint:'Tap a word to see its card, or tap the colored button to correct the result.',
+  savep:'Save points',final:'Final score',cont:'Keep playing',again:'New game',close:'Close',
+  langs:'Language',pauseB:'Pause',card:'Card',soundOn:'Sound: on',soundOff:'Sound: off',win:'Winning team',tie:"It's a tie!",and:' and ',
+  deckN:n=>'Deck '+n,left:(d,n)=>'Deck '+d+': '+(n===SIZE?'all '+SIZE+' words left':n?n+' of '+SIZE+' words left':'every word has been used, reshuffling'),
+  leftS:(d,n)=>'Deck '+d+', '+n+(n===1?' word':' words')+' left',teamN:n=>'Name of team '+n,del:n=>'Remove '+n,sofar:n=>n+' so far',over:n=>n+': round over!',cardOf:w=>'Card for '+w,edit:'change'}};
 const NEXT={ok:'pass',pass:'tabu',tabu:'skip',out:'ok',skip:'ok'};
 const KEY='tabu-hu-2';
 const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 
-let S={time:60,mute:false,turn:0,deck:0,decks:[],round:[],screen:'start',teams:[{c:0,name:NAMES[0],score:0},{c:1,name:NAMES[1],score:0}]};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.teams)&&o.teams.length>1)S=Object.assign(S,o)}catch(e){}
-if(!Array.isArray(S.decks)||S.decks.length!==DECKS)S.decks=Array.from({length:DECKS},()=>({o:[],p:0}));
+let S={lang:/^hu/i.test(navigator.language||'')?'hu':'en',time:60,mute:false,turn:0,deck:0,decks:[],decksEn:[],round:[],screen:'start',teams:[]};
+S.teams=[0,1].map(c=>({c,name:TX[S.lang].names[c],score:0}));
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.teams)&&o.teams.length>1)S=Object.assign(S,{lang:'hu'},o)}catch(e){}
+if(!TX[S.lang])S.lang='hu';
+for(const k of ['decks','decksEn'])if(!Array.isArray(S[k])||S[k].length!==DECKS)S[k]=Array.from({length:DECKS},()=>({o:[],p:0}));
 if(!(S.deck>=0&&S.deck<DECKS))S.deck=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* nyelv: kulon szolista es kulon paklik; csak ket kor kozott valthato */
+const L=()=>TX[S.lang],decks=()=>S.lang==='en'?S.decksEn:S.decks;
+function texts(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=L()[e.dataset.i]});
+  $('pause').setAttribute('aria-label',L().pauseB);$('peek').setAttribute('aria-label',L().card);
+  document.querySelectorAll('.lang').forEach(g=>{g.setAttribute('aria-label',L().langs);
+    g.replaceChildren(...Object.keys(TX).map(k=>{const b=el('button',k===S.lang?'on':'',k.toUpperCase());b.lang=k;b.setAttribute('aria-label',TX[k].name);b.setAttribute('aria-pressed',k===S.lang);b.onclick=()=>setLang(k);return b}))});
+}
+function setLang(k){
+  if(k===S.lang)return;
+  const old=L().names;S.lang=k;
+  S.teams.forEach(t=>{if(t.name===old[t.c])t.name=L().names[t.c]});
+  texts();show(S.screen);
+}
 
 /* hang, rezges, ebren tartas */
 let ac=null,lock=null;
@@ -1701,30 +3246,29 @@ function show(name){
   if(name!=='play')awake(false);
   save();
 }
-function segs(){document.querySelectorAll('.seg').forEach(g=>{g.replaceChildren(...TIMES.map(([s,l])=>{const b=el('button',S.time===s?'on':'',l);b.setAttribute('aria-pressed',S.time===s);b.onclick=()=>{S.time=s;segs();save()};return b}))})}
+function segs(){document.querySelectorAll('.seg').forEach(g=>{g.replaceChildren(...SECS.map((s,i)=>{const b=el('button',S.time===s?'on':'',L().times[i]);b.setAttribute('aria-pressed',S.time===s);b.onclick=()=>{S.time=s;segs();save()};return b}))})}
 
-const remain=i=>SIZE-S.decks[i].p;
-function leftText(){const n=remain(S.deck);return (S.deck+1)+'. pakli: '+(n===SIZE?'mind a '+SIZE+' szó hátravan':n?SIZE+' szóból még '+n+' van hátra':'minden szó sorra került, újrakeverem')}
+const remain=i=>SIZE-decks()[i].p;
 function drawDecks(){
-  $('decks').replaceChildren(...S.decks.map((d,i)=>{const b=el('button',i===S.deck?'on':'',i+1);b.setAttribute('aria-label',(i+1)+'. pakli');b.setAttribute('aria-pressed',i===S.deck);b.onclick=()=>{S.deck=i;drawDecks();save()};return b}));
-  $('dl').textContent=leftText();
+  $('decks').replaceChildren(...decks().map((d,i)=>{const b=el('button',i===S.deck?'on':'',i+1);b.setAttribute('aria-label',L().deckN(i+1));b.setAttribute('aria-pressed',i===S.deck);b.onclick=()=>{S.deck=i;drawDecks();save()};return b}));
+  $('dl').textContent=L().left(S.deck+1,remain(S.deck));
 }
 function drawStart(){
   segs();drawDecks();
   $('teams').replaceChildren(...S.teams.map((t,i)=>{
     const r=el('div','team');r.dataset.t=t.c;
-    const n=el('input');n.value=t.name;n.maxLength=16;n.setAttribute('aria-label',(i+1)+'. csapat neve');
+    const n=el('input');n.value=t.name;n.maxLength=16;n.setAttribute('aria-label',L().teamN(i+1));
     n.oninput=()=>{t.name=n.value;save()};n.onfocus=()=>n.select();n.onkeydown=e=>{if(e.key==='Enter')n.blur()};
     r.append(n);
-    if(S.teams.length>2){const x=el('button','','×');x.setAttribute('aria-label',t.name+' törlése');x.onclick=()=>{S.teams.splice(i,1);drawStart();save()};r.append(x)}
+    if(S.teams.length>2){const x=el('button','','×');x.setAttribute('aria-label',L().del(t.name));x.onclick=()=>{S.teams.splice(i,1);drawStart();save()};r.append(x)}
     return r}));
   $('add').style.display=S.teams.length<4?'':'none';
 }
-$('add').onclick=()=>{const c=[0,1,2,3].find(k=>!S.teams.some(t=>t.c===k));S.teams.push({c,name:NAMES[c],score:0});drawStart();save()};
-$('go').onclick=()=>{S.teams.forEach(t=>{t.name=t.name.trim()||NAMES[t.c];t.score=0});S.turn=0;S.round=[];audio();show('ready')};
+$('add').onclick=()=>{const c=[0,1,2,3].find(k=>!S.teams.some(t=>t.c===k));S.teams.push({c,name:L().names[c],score:0});drawStart();save()};
+$('go').onclick=()=>{S.teams.forEach(t=>{t.name=t.name.trim()||L().names[t.c];t.score=0});S.turn=0;S.round=[];audio();show('ready')};
 
 function rows(list){return list.map(t=>{const r=el('div','row');r.dataset.t=t.c;r.append(el('span','',t.name),el('b','',String(t.score).replace('-','−')));return r})}
-function drawReady(){segs();$('rname').textContent=S.teams[S.turn].name;$('board').replaceChildren(...rows(S.teams));$('rl').textContent=(S.deck+1)+'. pakli, még '+(remain(S.deck)||SIZE)+' szó';$('mute').textContent=S.mute?'Hang: ki':'Hang: be'}
+function drawReady(){segs();$('rname').textContent=S.teams[S.turn].name;$('board').replaceChildren(...rows(S.teams));$('rl').textContent=L().leftS(S.deck+1,remain(S.deck)||SIZE);$('mute').textContent=S.mute?L().soundOff:L().soundOn}
 $('mute').onclick=()=>{S.mute=!S.mute;audio();drawReady();tone(700,.12);save()};
 $('finish').onclick=()=>show('end');
 $('round').onclick=startRound;
@@ -1732,7 +3276,7 @@ $('round').onclick=startRound;
 /* pakli */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function draw(){
-  const d=S.decks[S.deck];
+  const d=decks()[S.deck],CARDS=ALL[S.lang];
   if(d.o.length!==SIZE||d.p>=SIZE){
     /* uj keveres; ami ebben a korben mar szerepelt, az a pakli vegere kerul */
     const now=new Set(S.round.map(x=>x.w)),a=shuffle(Array.from({length:SIZE},(_,k)=>S.deck*SIZE+k));
@@ -1754,8 +3298,8 @@ function deal(anim){
   cur=draw();save();
   $('tab').replaceChildren(...cur.t.map(x=>el('div','',x)));
   $('word').textContent=cur.w;fit($('word'));
-  $('cp').textContent=S.round.filter(x=>x.s==='pass').length+' eddig';
-  $('co').textContent=S.round.filter(x=>x.s==='ok').length+' eddig';
+  $('cp').textContent=L().sofar(S.round.filter(x=>x.s==='pass').length);
+  $('co').textContent=L().sofar(S.round.filter(x=>x.s==='ok').length);
   const c=$('card');c.classList.remove('inR','inL');void c.offsetWidth;c.classList.add(anim);
   quiet=Date.now()+260;
 }
@@ -1790,27 +3334,27 @@ addEventListener('resize',()=>{if(S.screen==='play')fit($('word'));if($('peek').
 
 const pts=()=>S.round.reduce((a,x)=>a+(x.s==='ok'?1:x.s==='pass'||x.s==='tabu'?-1:0),0);
 function drawSummary(){
-  $('sh').textContent=S.teams[S.turn].name+': vége a körnek!';
+  $('sh').textContent=L().over(S.teams[S.turn].name);
   const p=pts();
   $('s1').textContent=S.round.filter(x=>x.s==='ok').length;$('s2').textContent=S.round.filter(x=>x.s==='pass').length;
   $('s3').textContent=(p>0?'+':p<0?'−':'')+Math.abs(p);
   $('list').replaceChildren(...S.round.map((x,i)=>{
-    const r=el('div','li'),m=Math.max(...x.w.split(/[ -]/).map(q=>q.length)),n=el('button','nm'+(m>16?' xl':m>12?' lg':'')),b=el('button','st s-'+x.s,LABEL[x.s]);
+    const r=el('div','li'),m=Math.max(...x.w.split(/[ -]/).map(q=>q.length)),n=el('button','nm'+(m>16?' xl':m>12?' lg':'')),b=el('button','st s-'+x.s,L().label[x.s]);
     n.innerHTML='<svg viewBox="0 0 18 22" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="19" rx="3" fill="#fff" stroke="#1B0F4F" stroke-width="3"/><path d="M2 3h14v5H2z" fill="#1B0F4F"/></svg>';
-    n.append(el('span','',x.w));n.setAttribute('aria-label',x.w+' kártyája');
+    n.append(el('span','',x.w));n.setAttribute('aria-label',L().cardOf(x.w));
     n.onclick=()=>{if(Date.now()>=quiet)peek(x.w)};
-    b.setAttribute('aria-label',x.w+': '+LABEL[x.s]+', módosítás');
+    b.setAttribute('aria-label',x.w+': '+L().label[x.s]+', '+L().edit);
     b.onclick=()=>{if(Date.now()<quiet)return;x.s=x.s==='tabu'&&i===S.round.length-1?'out':NEXT[x.s];drawSummary();save()};
     r.append(n,b);return r}));
 }
-function peek(w){const c=BYW.get(w);if(!c)return;$('pw').textContent=c.w;$('pt').replaceChildren(...c.t.map(x=>el('div','',x)));$('peek').classList.add('on');fit($('pw'))}
+function peek(w){const c=BYW[S.lang].get(w);if(!c)return;$('pw').textContent=c.w;$('pt').replaceChildren(...c.t.map(x=>el('div','',x)));$('peek').classList.add('on');fit($('pw'))}
 function closePeek(){$('peek').classList.remove('on')}
 $('peek').onclick=closePeek;
 $('next').onclick=()=>{if(Date.now()<quiet)return;S.teams[S.turn].score+=pts();S.round=[];S.turn=(S.turn+1)%S.teams.length;show('ready')};
 
 function drawEnd(){
   const o=[...S.teams].sort((a,b)=>b.score-a.score),top=o.filter(t=>t.score===o[0].score);
-  $('wh').textContent=top.length>1?'Döntetlen!':'Győztes csapat';$('wn').textContent=top.map(t=>t.name).join(' és ');
+  $('wh').textContent=top.length>1?L().tie:L().win;$('wn').textContent=top.map(t=>t.name).join(L().and);
   $('fin').replaceChildren(...rows(o));
   const col=['#FFE01B','#FF45B0','#19C9E6','#FF8A00','#fff'];
   for(let i=0;i<36;i++){const c=el('i','conf');c.style.cssText=`left:${Math.random()*100}%;background:${col[i%5]};--x:${Math.random()*120-60}px;animation-duration:${3+Math.random()*3}s;animation-delay:${-Math.random()*6}s`;$('end').prepend(c)}
@@ -1819,7 +3363,7 @@ $('cont').onclick=()=>show('ready');
 $('new').onclick=()=>{S.teams.forEach(t=>t.score=0);S.turn=0;show('start')};
 
 if(!['start','ready','summary','end'].includes(S.screen)||(S.screen==='summary'&&!S.round.length))S.screen='ready';
-show(S.screen);
+texts();show(S.screen);
 </script>
 </body>
 </html>
